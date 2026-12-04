@@ -1,0 +1,174 @@
+export type UserRole = 'user' | 'admin'
+
+export type RoomType = 'Standard' | 'Deluxe' | 'Suite' | 'Penthouse'
+
+export type BookingStatus = 'pending' | 'confirmed' | 'cancelled'
+export type PaymentMethod = 'card' | 'pay_at_hotel'
+export type PaymentStatus = 'paid' | 'unpaid'
+
+export interface UserPreferences {
+  floorPreference: 'Any' | '1st' | '2nd' | '3rd'
+  pillowType: 'Memory Foam' | 'Feather' | 'Hypoallergenic'
+  dietaryNotes: string
+  emailNotifications: boolean
+}
+
+export interface User {
+  id: string
+  name: string
+  email: string
+  role: UserRole
+  phone?: string
+  preferences?: UserPreferences
+  createdAt: string
+}
+
+export interface Room {
+  _id: string
+  roomNumber: string
+  floor: number
+  title: string
+  type: RoomType
+  pricePerNight: number
+  capacity: number
+  sizeSqm: number
+  description: string
+  amenities: string[]
+  images: string[]
+  isActive: boolean
+  isFeatured?: boolean
+  offerTitle?: string
+  offerDescription?: string
+  offerPrice?: number
+}
+
+export interface RoomWithAvailability extends Room {
+  isAvailable: boolean
+}
+
+export interface BookedDateRange {
+  checkIn: string
+  checkOut: string
+  status: BookingStatus
+}
+
+export interface RoomDetails extends Room {
+  bookedDateRanges: BookedDateRange[]
+}
+
+export interface BookingExtras {
+  breakfast: boolean
+  airportTransfer: boolean
+  spaAccess: boolean
+}
+
+export interface Booking {
+  _id: string
+  user: User | string
+  room: Room | string
+  checkIn: string
+  checkOut: string
+  guests: number
+  extras: BookingExtras
+  totalPrice: number
+  discountAmount?: number
+  promoCode?: string
+  paymentMethod?: PaymentMethod
+  paymentStatus?: PaymentStatus
+  cardLast4?: string
+  status: BookingStatus
+  specialRequests?: string
+  createdAt: string
+}
+
+export interface AuthResponse {
+  token: string
+  user: User
+}
+
+export interface RevenueByRoomType {
+  type: RoomType
+  revenue: number
+  bookings: number
+}
+
+export interface BookingStatusBreakdown {
+  status: BookingStatus
+  count: number
+}
+
+export interface AdminStats {
+  totalRevenue: number
+  totalBookings: number
+  activeRooms: number
+  occupancyRate: number
+  totalUsers: number
+  pendingBookings: number
+  recentBookings: Booking[]
+  revenueByType: RevenueByRoomType[]
+  statusBreakdown: BookingStatusBreakdown[]
+}
+
+export interface RoomFilters {
+  type?: RoomType
+  floor?: number
+  minPrice?: number
+  maxPrice?: number
+  capacity?: number
+}
+
+export interface CreateRoomInput {
+  roomNumber: string
+  floor: number
+  title: string
+  type: RoomType
+  pricePerNight: number
+  capacity: number
+  sizeSqm: number
+  description: string
+  amenities: string[]
+  images: string[]
+  isActive?: boolean
+  isFeatured?: boolean
+    offerTitle?: string
+    offerDescription?: string
+    offerPrice?: number | null
+  }
+
+  export interface CreateBookingInput {
+  room: string
+  checkIn: string
+  checkOut: string
+  guests: number
+  extras: BookingExtras
+  specialRequests?: string
+  paymentMethod?: PaymentMethod
+  paymentStatus?: PaymentStatus
+  cardLast4?: string
+  discountAmount?: number
+  promoCode?: string
+}
+
+export interface UpdateProfileInput {
+  name?: string
+  phone?: string
+  preferences?: Partial<UserPreferences>
+  currentPassword?: string
+  newPassword?: string
+}
+
+export interface LoginInput {
+  email: string
+  password: string
+}
+
+export interface RegisterInput {
+  name: string
+  email: string
+  password: string
+}
+
+export interface AvailabilityArgs {
+  checkIn: string
+  checkOut: string
+}

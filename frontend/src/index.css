@@ -1,0 +1,194 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 45 33% 97%;
+    --foreground: 224 58% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 58% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 58% 11%;
+    --primary: 224 58% 11%;
+    --primary-foreground: 45 33% 97%;
+    --secondary: 44 35% 92%;
+    --secondary-foreground: 224 58% 11%;
+    --muted: 42 20% 94%;
+    --muted-foreground: 220 10% 42%;
+    --accent: 41 47% 56%;
+    --accent-foreground: 224 58% 11%;
+    --destructive: 350 65% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 40 16% 88%;
+    --input: 40 16% 88%;
+    --ring: 41 47% 56%;
+    --radius: 0.75rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    min-width: 320px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    @apply font-serif;
+  }
+
+  ::selection {
+    background: rgba(197, 160, 89, 0.28);
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply border border-white/50 bg-white/75 backdrop-blur-xl;
+  }
+
+  .glass-dark {
+    @apply border border-white/10 bg-navy/70 backdrop-blur-xl;
+  }
+
+  .luxury-shadow {
+    box-shadow: 0 22px 60px -30px rgba(11, 19, 43, 0.45);
+  }
+
+  .gold-line {
+    background: linear-gradient(90deg, transparent, rgba(197, 160, 89, 0.8), transparent);
+  }
+
+  .arch-grid {
+    background-image:
+      linear-gradient(rgba(11, 19, 43, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(11, 19, 43, 0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes blueprint-ocean-drift {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 0 52px;
+  }
+}
+
+.blueprint-ocean-lines {
+  animation: blueprint-ocean-drift 9s linear infinite;
+}
+
+@keyframes coastal-shimmer {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  50% {
+    transform: translateX(18px);
+  }
+}
+
+.coastal-shimmer {
+  animation: coastal-shimmer 10s ease-in-out infinite;
+}
+
+@keyframes luxury-room-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px rgba(16, 185, 129, 0.35),
+      0 0 22px rgba(16, 185, 129, 0.22);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 4px rgba(16, 185, 129, 0.5),
+      0 0 38px rgba(16, 185, 129, 0.42);
+  }
+}
+
+.luxury-room-available {
+  animation: luxury-room-pulse 2.8s ease-in-out infinite;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .voucher-print,
+  .voucher-print * {
+    visibility: visible !important;
+  }
+
+  .voucher-print {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
