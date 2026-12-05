@@ -1,4 +1,4 @@
-import type { AdminStats, User, UserRole } from '@/types'
+import type { AdminStats, User } from '@/types'
 import { baseApi } from './baseApi'
 
 export const adminApi = baseApi.injectEndpoints({
@@ -11,19 +11,7 @@ export const adminApi = baseApi.injectEndpoints({
       query: () => '/admin/users',
       providesTags: ['Users'],
     }),
-    updateUserRole: builder.mutation<User, { id: string; role: UserRole }>({
-      query: ({ id, role }) => ({
-        url: `/admin/users/${id}/role`,
-        method: 'PATCH',
-        body: { role },
-      }),
-      invalidatesTags: ['Users'],
-    }),
   }),
 })
 
-export const {
-  useGetAdminStatsQuery,
-  useGetAllUsersQuery,
-  useUpdateUserRoleMutation,
-} = adminApi
+export const { useGetAdminStatsQuery, useGetAllUsersQuery } = adminApi

@@ -81,7 +81,13 @@ PORT=5000
 MONGODB_URI=mongodb://127.0.0.1:27017/caspian-horizon
 JWT_SECRET=replace-with-a-long-random-secret
 FRONTEND_URL=http://localhost:5173
+ADMIN_EMAIL=you@example.com
+ADMIN_PASSWORD=replace-with-a-strong-unique-password
 ```
+
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` are required on Render. On every server start, the
+backend creates (or updates) the single administrator account from these variables and
+demotes any other admin accounts. The password is bcrypt-hashed before storage.
 
 Create `frontend/.env`:
 
@@ -116,13 +122,6 @@ npm run dev
 
 The frontend runs at `http://localhost:5173` and the API at `http://localhost:5000/api`.
 
-## Demo credentials
-
-| Role  | Email                      | Password    |
-| ----- | -------------------------- | ----------- |
-| Admin | `admin@caspianhotel.com`   | `Admin123!` |
-| Guest | `guest@caspianhotel.com`   | `Guest123!` |
-
 ## Useful scripts
 
 ### Backend
@@ -132,8 +131,8 @@ The frontend runs at `http://localhost:5173` and the API at `http://localhost:50
 | `npm run dev`       | Start API in watch mode            |
 | `npm run build`     | Compile TypeScript to `dist/`      |
 | `npm run start`     | Run the compiled production server |
-| `npm run seed`      | Seed rooms, users, and bookings    |
-| `npm run seed:reset`| Reset and reseed the database      |
+| `npm run seed`      | Seed rooms                         |
+| `npm run seed:reset`| Reset and reseed rooms             |
 | `npm run typecheck` | Type-check without emitting files  |
 
 ### Frontend

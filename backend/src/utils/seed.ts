@@ -1,16 +1,7 @@
 import 'dotenv/config';
-import { Types } from 'mongoose';
 import { connectDB, disconnectDB } from '../config/db';
-import {
-  Booking,
-  BookingStatus,
-  IBookingExtras,
-  IBooking,
-} from '../models/Booking';
-import { IRoom, Room, RoomType } from '../models/Room';
-import { User } from '../models/User';
-import { calculateBookingTotal } from './pricing';
-import { calculateNights } from './validation';
+import { Booking } from '../models/Booking';
+import { Room, RoomType } from '../models/Room';
 
 const IMAGE_QUERY = '?auto=format&fit=crop&w=1600&q=80';
 
@@ -320,43 +311,6 @@ const roomsData: RoomSeed[] = [
   },
 ];
 
-function startOfUtcDay(): Date {
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-}
-
-function addDays(date: Date, days: number): Date {
-  const next = new Date(date.getTime());
-  next.setUTCDate(next.getUTCDate() + days);
-  return next;
-}
-
-function makeBooking(
-  user: Types.ObjectId,
-  room: IRoom,
-  checkIn: Date,
-  checkOut: Date,
-  guests: number,
-  extras: IBookingExtras,
-  status: BookingStatus,
-  specialRequests?: string
-): Partial<IBooking> {
-  const nights = calculateNights(checkIn, checkOut);
-
-  return {
-    user,
-    room: room._id,
-    checkIn,
-    checkOut,
-    guests,
-    extras,
-    totalPrice: calculateBookingTotal(room.pricePerNight, nights, extras),
-    status,
-    specialRequests,
-    createdAt: new Date(),
-  };
-}
-
 async function seedDatabase(): Promise<void> {
   const reset = process.argv.includes('--reset');
 
@@ -364,103 +318,29 @@ async function seedDatabase(): Promise<void> {
     await connectDB();
 
     if (reset) {
-      console.log('Clearing existing users, rooms and bookings...');
-      await Promise.all([
-        Booking.deleteMany({}),
-        Room.deleteMany({}),
-        User.deleteMany({}),
-      ]);
+      console.log('Clearing existing rooms and bookings...');
+      await Promise.all([Booking.deleteMany({}), Room.deleteMany({})]);
     } else {
-      const [userCount, roomCount, bookingCount] = await Promise.all([
-        User.countDocuments(),
+      const [roomCount, bookingCount] = await Promise.all([
         Room.countDocuments(),
         Booking.countDocuments(),
       ]);
 
-      if (userCount + roomCount + bookingCount > 0) {
+      if (roomCount + bookingCount > 0) {
         console.log(
-          'Database already contains data. Run "npm run seed:reset" to wipe and reseed.'
+          'Database already contains rooms or bookings. Run "npm run seed:reset" to wipe and reseed.'
         );
         return;
       }
     }
 
-    const admin = await User.create({
-      name: 'Caspian Horizon Admin',
-      email: 'admin@caspianhotel.com',
-      password: 'Admin123!',
-      role: 'admin',
-    });
-
-    const guest = await User.create({
-      name: 'Demo Guest',
-      email: 'guest@caspianhotel.com',
-      password: 'Guest123!',
-      role: 'user',
-    });
-
     const rooms = await Room.insertMany(roomsData);
-    const roomsByNumber = new Map(rooms.map((room) => [room.roomNumber, room]));
-
-    const getRoom = (roomNumber: string): IRoom => {
-      const room = roomsByNumber.get(roomNumber);
-
-      if (!room) {
-        throw new Error(`Seed error: room ${roomNumber} was not created.`);
-      }
-
-      return room;
-    };
-
-    const today = startOfUtcDay();
-
-    const bookings = await Booking.insertMany([
-      makeBooking(
-        admin._id as Types.ObjectId,
-        getRoom('101'),
-        addDays(today, -2),
-        addDays(today, 1),
-        2,
-        { breakfast: true, airportTransfer: false, spaAccess: true },
-        'confirmed',
-        'Please prepare a quiet room away from the elevator.'
-      ),
-      makeBooking(
-        guest._id as Types.ObjectId,
-        getRoom('201'),
-        addDays(today, 2),
-        addDays(today, 5),
-        2,
-        { breakfast: true, airportTransfer: true, spaAccess: false },
-        'confirmed',
-        'Late check-in around 11 PM.'
-      ),
-      makeBooking(
-        guest._id as Types.ObjectId,
-        getRoom('301'),
-        addDays(today, 10),
-        addDays(today, 14),
-        3,
-        { breakfast: true, airportTransfer: true, spaAccess: true },
-        'pending',
-        'Celebrating an anniversary. A chilled bottle of champagne would be lovely.'
-      ),
-      makeBooking(
-        admin._id as Types.ObjectId,
-        getRoom('304'),
-        addDays(today, 20),
-        addDays(today, 23),
-        4,
-        { breakfast: true, airportTransfer: true, spaAccess: true },
-        'confirmed',
-        'Please arrange a private airport transfer for four guests.'
-      ),
-    ]);
 
     console.log('Seed complete.');
-    console.log(`Users: ${2}, rooms: ${rooms.length}, bookings: ${bookings.length}`);
-    console.log('Admin login: admin@caspianhotel.com / Admin123!');
-    console.log('Guest login: guest@caspianhotel.com / Guest123!');
+    console.log(`Rooms: ${rooms.length}`);
+    console.log(
+      'The administrator account is created at server startup from ADMIN_EMAIL and ADMIN_PASSWORD.'
+    );
   } catch (error) {
     console.error('Database seeding failed:', error);
     process.exitCode = 1;

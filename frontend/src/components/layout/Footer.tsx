@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { openCookieSettings } from '@/lib/cookies'
 import { openGroupEnquiry } from '@/lib/enquiry'
 import { HOTEL_IMAGES } from '@/lib/images'
+import { useAppSelector } from '@/store/hooks'
 
 const CURRENT_YEAR = new Date().getFullYear()
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -31,6 +32,7 @@ function getBakuTime(): string {
 }
 
 export function Footer() {
+  const user = useAppSelector((state) => state.auth.user)
   const [email, setEmail] = useState('')
   const [joining, setJoining] = useState(false)
   const [joined, setJoined] = useState(false)
@@ -158,9 +160,11 @@ export function Footer() {
             >
               Groups, Events &amp; Extended Stays
             </button>
-            <Link className="transition-colors hover:text-champagne" to="/admin">
-              Admin Dashboard
-            </Link>
+            {user?.role === 'admin' ? (
+              <Link className="transition-colors hover:text-champagne" to="/admin">
+                Admin Dashboard
+              </Link>
+            ) : null}
           </div>
         </div>
 

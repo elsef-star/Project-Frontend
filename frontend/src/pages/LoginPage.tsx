@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, Loader2, LockKeyhole, Mail, UserRound } from 'lucide-react'
+import { ArrowRight, Loader2, LockKeyhole, Mail } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { AuthShell } from '@/components/auth/AuthShell'
@@ -10,17 +10,6 @@ import { getApiErrorMessage } from '@/lib/errors'
 import { useLoginMutation } from '@/store/api/authApi'
 import { useAppDispatch } from '@/store/hooks'
 import { setCredentials } from '@/store/slices/authSlice'
-
-const DEMO_ACCOUNTS = {
-  admin: {
-    email: 'admin@caspianhotel.com',
-    password: 'Admin123!',
-  },
-  guest: {
-    email: 'guest@caspianhotel.com',
-    password: 'Guest123!',
-  },
-}
 
 export function LoginPage() {
   const dispatch = useAppDispatch()
@@ -60,12 +49,6 @@ export function LoginPage() {
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Unable to sign in. Please try again.'))
     }
-  }
-
-  const fillDemo = (account: keyof typeof DEMO_ACCOUNTS) => {
-    setEmail(DEMO_ACCOUNTS[account].email)
-    setPassword(DEMO_ACCOUNTS[account].password)
-    toast.info(`Demo ${account} credentials filled. Press Sign in to continue.`)
   }
 
   return (
@@ -119,27 +102,6 @@ export function LoginPage() {
           )}
         </Button>
       </form>
-
-      <div className="mt-6 rounded-2xl border border-border bg-white/70 p-4">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          Quick demo access
-        </p>
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => fillDemo('admin')}>
-            <UserRound className="mr-2 h-4 w-4" />
-            Fill Demo Admin
-          </Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => fillDemo('guest')}>
-            <UserRound className="mr-2 h-4 w-4" />
-            Fill Demo Guest
-          </Button>
-        </div>
-        <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
-          Admin: admin@caspianhotel.com / Admin123!
-          <br />
-          Guest: guest@caspianhotel.com / Guest123!
-        </p>
-      </div>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         New to Caspian Horizon?{' '}

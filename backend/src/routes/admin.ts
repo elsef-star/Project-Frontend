@@ -4,7 +4,6 @@ import { Booking } from '../models/Booking';
 import { Room } from '../models/Room';
 import { User } from '../models/User';
 import { asyncHandler } from '../utils/asyncHandler';
-import { isValidObjectId } from '../utils/validation';
 
 const router = Router();
 
@@ -140,39 +139,6 @@ router.get(
       .sort({ createdAt: -1 });
 
     res.json(users.map(toPublicUser));
-  })
-);
-
-router.patch(
-  '/users/:id/role',
-  protect,
-  adminOnly,
-  asyncHandler(async (req, res) => {
-    const { id } = req.params;
-    const role = req.body?.role;
-
-    if (!isValidObjectId(id)) {
-      res.status(400).json({ message: 'Invalid user identifier.' });
-      return;
-    }
-
-    if (role !== 'user' && role !== 'admin') {
-      res.status(400).json({ message: 'role must be either "user" or "admin".' });
-      return;
-    }
-
-    const user = await User.findByIdAndUpdate(
-      id,
-      { role },
-      { new: true, runValidators: true }
-    );
-
-    if (!user) {
-      res.status(404).json({ message: 'User not found.' });
-      return;
-    }
-
-    res.json(toPublicUser(user));
   })
 );
 

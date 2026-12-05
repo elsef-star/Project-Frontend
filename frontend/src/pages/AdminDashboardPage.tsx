@@ -53,7 +53,7 @@ export function AdminDashboardPage() {
               Signed in as
             </p>
             <p className="mt-0.5 text-sm font-semibold text-navy">
-              {user?.email ?? 'admin@caspianhotel.com'}
+              {user?.email ?? '—'}
             </p>
           </div>
         </div>
