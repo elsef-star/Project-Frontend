@@ -18,6 +18,7 @@ export interface User {
   name: string
   email: string
   role: UserRole
+  isBlocked?: boolean
   phone?: string
   preferences?: UserPreferences
   createdAt: string
@@ -37,6 +38,8 @@ export interface Room {
   images: string[]
   isActive: boolean
   isFeatured?: boolean
+  averageRating?: number
+  reviewCount?: number
   offerTitle?: string
   offerDescription?: string
   offerPrice?: number
@@ -79,6 +82,28 @@ export interface Booking {
   status: BookingStatus
   specialRequests?: string
   createdAt: string
+}
+
+export interface Review {
+  id: string
+  rating: number
+  comment: string
+  createdAt: string
+  user: Pick<User, 'name'> | string
+  room: Pick<Room, '_id' | 'roomNumber' | 'title' | 'type'> | string
+  booking: string
+}
+
+export interface CreateReviewInput {
+  booking: string
+  rating: number
+  comment: string
+}
+
+export interface UserBookingHistory {
+  bookings: Booking[]
+  bookingCount: number
+  totalSpend: number
 }
 
 export interface AuthResponse {

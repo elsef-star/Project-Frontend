@@ -147,6 +147,15 @@ export function Footer() {
             <Link className="transition-colors hover:text-champagne" to="/rooms">
               Rooms &amp; Suites
             </Link>
+            <Link className="transition-colors hover:text-champagne" to="/gallery">
+              Photo Gallery
+            </Link>
+            <Link className="transition-colors hover:text-champagne" to="/about">
+              About &amp; Location
+            </Link>
+            <Link className="transition-colors hover:text-champagne" to="/contact">
+              Contact
+            </Link>
             <Link className="transition-colors hover:text-champagne" to="/floor-map">
               Interactive Floor Map
             </Link>

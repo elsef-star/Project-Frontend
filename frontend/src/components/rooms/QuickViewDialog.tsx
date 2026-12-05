@@ -24,6 +24,7 @@ import { formatCurrency, getDefaultStay } from '@/lib/format'
 import { ROOM_FALLBACK_IMAGE } from '@/lib/images'
 import { EASE_LUXE } from '@/lib/motion'
 import { getGalleryLabel, getRoomFacts } from '@/lib/roomFacts'
+import { useGetBookedDatesQuery } from '@/store/api/roomsApi'
 import type { Booking, Room } from '@/types'
 
 interface QuickViewDialogProps {
@@ -40,6 +41,9 @@ export function QuickViewDialog({
   onBooked,
 }: QuickViewDialogProps) {
   const defaults = getDefaultStay()
+  const { data: bookedDates } = useGetBookedDatesQuery(room?._id ?? '', {
+    skip: !room?._id,
+  })
   const [activeImage, setActiveImage] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [checkIn, setCheckIn] = useState(defaults.checkIn)
@@ -211,6 +215,7 @@ export function QuickViewDialog({
                   onCheckInChange={setCheckIn}
                   onCheckOutChange={setCheckOut}
                   onGuestsChange={setGuests}
+                  bookedDates={bookedDates ?? []}
                   onBooked={(booking) => {
                     onOpenChange(false)
                     onBooked?.(booking)

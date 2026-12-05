@@ -1,5 +1,6 @@
 import type {
   AvailabilityArgs,
+  BookedDateRange,
   CreateRoomInput,
   Room,
   RoomDetails,
@@ -53,6 +54,10 @@ export const roomsApi = baseApi.injectEndpoints({
             ]
           : [{ type: 'Rooms' as const, id: 'AVAILABILITY' }],
     }),
+    getBookedDates: builder.query<BookedDateRange[], string>({
+      query: (id) => `/rooms/${id}/booked-dates`,
+      providesTags: (_result, _error, id) => [{ type: 'Rooms', id }],
+    }),
     createRoom: builder.mutation<Room, CreateRoomInput>({
       query: (body) => ({
         url: '/rooms',
@@ -84,6 +89,7 @@ export const {
   useGetAdminRoomsQuery,
   useGetRoomQuery,
   useGetRoomAvailabilityQuery,
+  useGetBookedDatesQuery,
   useCreateRoomMutation,
   useUpdateRoomMutation,
   useDeleteRoomMutation,

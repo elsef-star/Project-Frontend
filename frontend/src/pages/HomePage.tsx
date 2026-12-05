@@ -35,6 +35,8 @@ import { SearchBar } from '@/components/home/SearchBar'
 import { TestimonialsCarousel } from '@/components/home/TestimonialsCarousel'
 import { QuickViewDialog } from '@/components/rooms/QuickViewDialog'
 import { RoomCard } from '@/components/rooms/RoomCard'
+import { useSeo } from '@/hooks/useSeo'
+import { useSlowRequest } from '@/hooks/useSlowRequest'
 import { LuxuryLoadingState } from '@/components/common/LuxuryLoadingState'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -213,7 +215,15 @@ const STAY_OFFERS: Array<{
 ]
 
 export function HomePage() {
+  useSeo({
+    title: 'Caspian Seafront Luxury in Baku',
+    description:
+      'Reserve your stay at Caspian Horizon Hotel on Baku’s seafront. Sea-view suites, live room availability, verified guest reviews, and direct-booking rates.',
+    path: '/',
+  })
+
   const { data: rooms, isLoading, isError, refetch } = useGetRoomsQuery()
+  const isSlow = useSlowRequest(isLoading, 3000)
   const [activeExperience, setActiveExperience] = useState<Experience | null>(
     null
   )
@@ -557,7 +567,10 @@ export function HomePage() {
 
           <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {isLoading ? (
-              <LuxuryLoadingState className="md:col-span-2 xl:col-span-3" />
+              <LuxuryLoadingState
+                className="md:col-span-2 xl:col-span-3"
+                slow={isSlow}
+              />
             ) : null}
 
             {isError ? (

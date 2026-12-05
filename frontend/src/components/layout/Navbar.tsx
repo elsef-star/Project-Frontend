@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
-  Building2,
   CalendarDays,
   Crown,
   LayoutDashboard,
@@ -21,7 +20,6 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { useLogout } from '@/hooks/useLogout'
-import { openGroupEnquiry } from '@/lib/enquiry'
 import { CURRENCY_OPTIONS } from '@/lib/currency'
 import { cn } from '@/lib/utils'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
@@ -29,8 +27,10 @@ import { selectCurrency, setCurrency } from '@/store/slices/currencySlice'
 
 const publicLinks = [
   { to: '/', label: 'Home' },
-  { to: '/rooms', label: 'Rooms & Suites' },
-  { to: '/floor-map', label: 'Floor Map' },
+  { to: '/rooms', label: 'Rooms' },
+  { to: '/gallery', label: 'Gallery' },
+  { to: '/about', label: 'About & Location' },
+  { to: '/contact', label: 'Contact' },
 ]
 
 export function Navbar() {
@@ -40,10 +40,24 @@ export function Navbar() {
   const logout = useLogout()
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  const links = [
-    ...publicLinks,
-    ...(token && user ? [{ to: '/my-bookings', label: 'My Bookings' }] : []),
-  ]
+  const links = publicLinks
+
+  const bookNowButton = (mobile = false) => (
+    <Button
+      asChild
+      variant="gold"
+      size={mobile ? 'sm' : 'default'}
+        className="shrink-0 rounded-full bg-champagne px-3 font-bold text-navy shadow-gold ring-1 ring-navy/10 transition hover:bg-[#e8c98a] sm:px-4"
+      >
+        <Link
+          to="/rooms"
+          onClick={mobile ? () => setMobileOpen(false) : undefined}
+        >
+          {mobile ? null : <CalendarDays className="mr-1.5 h-4 w-4" />}
+          Book Now
+        </Link>
+    </Button>
+  )
 
   const handleLogout = () => {
     setMobileOpen(false)
@@ -90,13 +104,13 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-white/50 bg-white/75 backdrop-blur-xl">
-      <div className="container flex h-20 items-center justify-between gap-4">
-        <Link to="/" className="group flex shrink-0 items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full border border-accent/50 bg-navy text-champagne shadow-gold transition-transform duration-300 group-hover:scale-105">
+      <div className="container flex h-20 items-center justify-between gap-2 sm:gap-4">
+        <Link to="/" className="group flex min-w-0 items-center gap-2 sm:gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent/50 bg-navy text-champagne shadow-gold transition-transform duration-300 group-hover:scale-105 sm:h-11 sm:w-11">
             <Crown className="h-5 w-5" strokeWidth={1.5} />
           </div>
-          <div className="leading-none">
-            <span className="font-serif text-base tracking-[0.12em] text-navy sm:text-lg">
+          <div className="min-w-0 leading-none">
+            <span className="block truncate font-serif text-sm tracking-[0.08em] text-navy sm:text-base lg:text-lg">
               CASPIAN <span className="text-champagne">HORIZON</span>
             </span>
             <span className="mt-1 hidden text-[9px] font-semibold uppercase tracking-[0.38em] text-muted-foreground sm:block">
@@ -138,19 +152,8 @@ export function Navbar() {
           <div className="hidden xl:block">{renderCurrencySwitcher(false)}</div>
           <WishlistDrawer />
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={openGroupEnquiry}
-            aria-label="Open groups, events, and extended stays enquiry"
-          >
-            <Building2 className="h-4 w-4" />
-            <span className="ml-2 hidden xl:inline">Groups &amp; Events</span>
-          </Button>
-
           {user?.role === 'admin' ? (
-            <Button asChild size="sm" variant="gold" className="rounded-full">
+            <Button asChild size="sm" variant="outline" className="rounded-full">
               <Link to="/admin">
                 <LayoutDashboard className="mr-2 h-4 w-4" />
                 Admin Dashboard
@@ -161,23 +164,22 @@ export function Navbar() {
           {token && user ? (
             <UserAccountMenu user={user} onLogout={handleLogout} />
           ) : (
-            <>
-              <Button asChild variant="ghost" size="sm">
-                <Link to="/login">Sign in</Link>
-              </Button>
-              <Button asChild size="sm" className="rounded-full">
-                <Link to="/register">Reserve a stay</Link>
-              </Button>
-            </>
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/login">Sign in</Link>
+            </Button>
           )}
+
+          {bookNowButton()}
         </div>
 
-        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
-              <Menu className="h-5 w-5" />
-            </Button>
-          </SheetTrigger>
+        <div className="flex items-center gap-2 lg:hidden">
+          {bookNowButton(true)}
+          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Open menu">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
           <SheetContent side="right" className="flex flex-col bg-ivory">
             <SheetHeader>
               <SheetTitle className="flex items-center gap-2 text-navy">
@@ -213,18 +215,14 @@ export function Navbar() {
               {renderCurrencySwitcher(true)}
               <WishlistDrawer variant="menu" />
 
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full justify-start"
-                onClick={() => {
-                  setMobileOpen(false)
-                  openGroupEnquiry()
-                }}
-              >
-                <Building2 className="mr-2 h-4 w-4" />
-                Groups, Events &amp; Extended Stays
-              </Button>
+              {token && user ? (
+                <Button asChild variant="outline" className="w-full justify-start">
+                  <Link to="/my-bookings" onClick={() => setMobileOpen(false)}>
+                    <CalendarDays className="mr-2 h-4 w-4" />
+                    My Bookings
+                  </Link>
+                </Button>
+              ) : null}
 
               {user?.role === 'admin' ? (
                 <Button asChild variant="gold" className="w-full justify-start">
@@ -271,17 +269,12 @@ export function Navbar() {
                       Sign in
                     </Link>
                   </Button>
-                  <Button asChild className="w-full justify-start">
-                    <Link to="/register" onClick={() => setMobileOpen(false)}>
-                      <CalendarDays className="mr-2 h-4 w-4" />
-                      Reserve a stay
-                    </Link>
-                  </Button>
                 </>
               )}
             </div>
           </SheetContent>
-        </Sheet>
+          </Sheet>
+        </div>
       </div>
     </header>
   )

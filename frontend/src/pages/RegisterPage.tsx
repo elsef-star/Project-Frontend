@@ -6,12 +6,19 @@ import { AuthShell } from '@/components/auth/AuthShell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useSeo } from '@/hooks/useSeo'
 import { getApiErrorMessage } from '@/lib/errors'
 import { useRegisterMutation } from '@/store/api/authApi'
 import { useAppDispatch } from '@/store/hooks'
 import { setCredentials } from '@/store/slices/authSlice'
 
 export function RegisterPage() {
+  useSeo({
+    title: 'Create an Account',
+    description: 'Join Caspian Horizon to save preferences and manage your Baku stays.',
+    path: '/register',
+  })
+
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const [name, setName] = useState('')

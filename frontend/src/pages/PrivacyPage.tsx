@@ -1,6 +1,7 @@
 import { Cookie, Database, Lock, Mail, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
+import { useSeo } from '@/hooks/useSeo'
 import { openCookieSettings } from '@/lib/cookies'
 
 const PRINCIPLES = [
@@ -25,6 +26,12 @@ const PRINCIPLES = [
 ]
 
 export function PrivacyPage() {
+  useSeo({
+    title: 'Privacy & Cookies',
+    description: 'How Caspian Horizon Hotel handles guest information and cookies.',
+    path: '/privacy',
+  })
+
   return (
     <div className="bg-ivory">
       <section className="border-b border-border bg-navy py-16 text-ivory sm:py-20">

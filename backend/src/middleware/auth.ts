@@ -28,10 +28,15 @@ export const protect = asyncHandler(
       return;
     }
 
-    const user = await User.findById(payload.id).select('role').lean();
+    const user = await User.findById(payload.id).select('role isBlocked').lean();
 
     if (!user) {
       res.status(401).json({ message: 'The user belonging to this token no longer exists.' });
+      return;
+    }
+
+    if (user.isBlocked) {
+      res.status(403).json({ message: 'Account is suspended' });
       return;
     }
 

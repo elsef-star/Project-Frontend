@@ -4,52 +4,41 @@ import { ChevronLeft, ChevronRight, Quote, Star } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EASE_LUXE } from '@/lib/motion'
+import { useGetFeaturedReviewsQuery } from '@/store/api/reviewsApi'
+import type { Review } from '@/types'
 
-const TESTIMONIALS = [
-  {
-    name: 'Amelia Hart',
-    location: 'London, United Kingdom',
-    stay: 'Caspian Signature Suite',
-    quote:
-      'From the private arrival transfer to the candlelit dinner on the terrace, every detail felt anticipated rather than arranged. The quietest luxury I have experienced in years.',
-    rating: 5,
-  },
-  {
-    name: 'Rashid Aliyev',
-    location: 'Dubai, UAE',
-    stay: 'Presidential Penthouse',
-    quote:
-      'The penthouse view is extraordinary, but it is the team that makes Caspian Horizon unforgettable. They remembered our daughter’s birthday and turned the evening into something magical.',
-    rating: 5,
-  },
-  {
-    name: 'Sofia Laurent',
-    location: 'Paris, France',
-    stay: 'Sea View Deluxe',
-    quote:
-      'A rare balance of architectural beauty and genuine warmth. Breakfast arrived exactly as requested, the spa ritual was sublime, and the sea was visible from the bathtub.',
-    rating: 5,
-  },
-  {
-    name: 'James Whitmore',
-    location: 'New York, United States',
-    stay: 'Royal Caspian Suite',
-    quote:
-      'I came for a board retreat and stayed an extra three nights. The floor map made choosing our suite effortless, and the concierge handled every change without a trace of friction.',
-    rating: 5,
-  },
-]
-
-export function TestimonialsCarousel() {
-  const [index, setIndex] = useState(0)
-  const [direction, setDirection] = useState(1)
-
-  const goTo = (nextIndex: number, nextDirection: number) => {
-    setDirection(nextDirection)
-    setIndex((nextIndex + TESTIMONIALS.length) % TESTIMONIALS.length)
+function reviewAuthor(review: Review): string {
+  if (review.user && typeof review.user === 'object' && 'name' in review.user) {
+    return review.user.name
   }
 
-  const testimonial = TESTIMONIALS[index]
+  return 'Verified guest'
+}
+
+function reviewRoom(review: Review): string {
+  if (review.room && typeof review.room === 'object' && 'title' in review.room) {
+    return `${review.room.title} · Room ${review.room.roomNumber}`
+  }
+
+  return 'Caspian Horizon suite'
+}
+
+export function TestimonialsCarousel() {
+  const { data: reviews, isLoading } = useGetFeaturedReviewsQuery()
+  const [index, setIndex] = useState(0)
+  const [direction, setDirection] = useState(1)
+  const list = reviews ?? []
+  const total = list.length
+  const testimonial = list[index % Math.max(total, 1)]
+
+  const goTo = (nextIndex: number, nextDirection: number) => {
+    if (total === 0) {
+      return
+    }
+
+    setDirection(nextDirection)
+    setIndex((nextIndex + total) % total)
+  }
 
   return (
     <section className="relative isolate overflow-hidden bg-navy py-24 text-ivory">
@@ -64,41 +53,43 @@ export function TestimonialsCarousel() {
             Stories from the shore
           </h2>
           <p className="mt-4 max-w-md text-sm leading-7 text-ivory/60 md:text-base">
-            Verified reflections from guests who have experienced the quiet
-            choreography of a Caspian Horizon stay.
+            Verified reflections from guests who have completed a Caspian
+            Horizon stay — every story tied to a real reservation.
           </p>
-          <div className="mt-7 flex items-center gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={() => goTo(index - 1, -1)}
-              className="border-white/20 bg-white/5 text-ivory hover:bg-white/10 hover:text-champagne"
-              aria-label="Previous testimonial"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={() => goTo(index + 1, 1)}
-              className="border-white/20 bg-white/5 text-ivory hover:bg-white/10 hover:text-champagne"
-              aria-label="Next testimonial"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-            <span className="ml-2 text-xs tabular-nums text-ivory/45">
-              {String(index + 1).padStart(2, '0')} /{' '}
-              {String(TESTIMONIALS.length).padStart(2, '0')}
-            </span>
-          </div>
+          {total > 1 ? (
+            <div className="mt-7 flex items-center gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => goTo(index - 1, -1)}
+                className="border-white/20 bg-white/5 text-ivory hover:bg-white/10 hover:text-champagne"
+                aria-label="Previous testimonial"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => goTo(index + 1, 1)}
+                className="border-white/20 bg-white/5 text-ivory hover:bg-white/10 hover:text-champagne"
+                aria-label="Next testimonial"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+              <span className="ml-2 text-xs tabular-nums text-ivory/45">
+                {String(index + 1).padStart(2, '0')} /{' '}
+                {String(total).padStart(2, '0')}
+              </span>
+            </div>
+          ) : null}
         </div>
 
-        <div className="relative min-h-[330px]">
+        <div className="relative min-h-[280px]">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.blockquote
-              key={testimonial.name}
+              key={testimonial?.id ?? 'empty'}
               custom={direction}
               initial={{ opacity: 0, x: direction * 55, filter: 'blur(4px)' }}
               animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
@@ -107,55 +98,78 @@ export function TestimonialsCarousel() {
               className="relative rounded-3xl border border-white/10 bg-white/[0.06] p-7 backdrop-blur-xl sm:p-10"
             >
               <Quote className="h-10 w-10 text-champagne/60" />
-              <div className="mt-4 flex gap-1">
-                {Array.from({ length: testimonial.rating }).map((_, starIndex) => (
-                  <Star
-                    key={starIndex}
-                    className="h-4 w-4 fill-champagne text-champagne"
-                  />
-                ))}
-              </div>
-              <p className="mt-5 font-serif text-xl font-medium leading-relaxed text-ivory sm:text-2xl">
-                “{testimonial.quote}”
-              </p>
-              <div className="mt-7 flex flex-wrap items-end justify-between gap-4 border-t border-white/10 pt-5">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-champagne text-sm font-bold text-navy">
-                    {testimonial.name.charAt(0)}
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold">{testimonial.name}</p>
-                    <p className="text-xs text-ivory/50">{testimonial.location}</p>
+
+              {testimonial ? (
+                <>
+                  <div className="mt-4 flex gap-1">
+                    {Array.from({ length: testimonial.rating }).map((_, starIndex) => (
+                      <Star
+                        key={starIndex}
+                        className="h-4 w-4 fill-champagne text-champagne"
+                      />
+                    ))}
                   </div>
+                  <p className="mt-5 font-serif text-xl font-medium leading-relaxed text-ivory sm:text-2xl">
+                    “{testimonial.comment}”
+                  </p>
+                  <div className="mt-7 flex flex-wrap items-end justify-between gap-4 border-t border-white/10 pt-5">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-champagne text-sm font-bold text-navy">
+                        {reviewAuthor(testimonial).charAt(0)}
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold">
+                          {reviewAuthor(testimonial)}
+                        </p>
+                        <p className="text-xs text-ivory/50">
+                          {isLoading ? 'Loading stories…' : 'Caspian Horizon guest'}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <Badge
+                        variant="outline"
+                        className="border-champagne/30 bg-champagne/10 text-[9px] uppercase tracking-[0.18em] text-champagne"
+                      >
+                        Verified stay
+                      </Badge>
+                      <p className="mt-1.5 text-[11px] text-ivory/45">
+                        {reviewRoom(testimonial)}
+                      </p>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
+                  <p className="font-serif text-xl text-ivory">
+                    The first verified guest story is still on its way.
+                  </p>
+                  <p className="mt-2 text-sm leading-6 text-ivory/60">
+                    Reviews appear here once guests complete and share their
+                    stay with us.
+                  </p>
                 </div>
-                <div className="text-right">
-                  <Badge
-                    variant="outline"
-                    className="border-champagne/30 bg-champagne/10 text-[9px] uppercase tracking-[0.18em] text-champagne"
-                  >
-                    Verified stay
-                  </Badge>
-                  <p className="mt-1.5 text-[11px] text-ivory/45">{testimonial.stay}</p>
-                </div>
-              </div>
+              )}
             </motion.blockquote>
           </AnimatePresence>
 
-          <div className="mt-5 flex justify-center gap-2 lg:justify-start">
-            {TESTIMONIALS.map((item, dotIndex) => (
-              <button
-                key={item.name}
-                type="button"
-                onClick={() => goTo(dotIndex, dotIndex > index ? 1 : -1)}
-                className={`h-1 rounded-full transition-all duration-500 ${
-                  dotIndex === index
-                    ? 'w-8 bg-champagne'
-                    : 'w-3 bg-white/20 hover:bg-white/40'
-                }`}
-                aria-label={`Show testimonial ${dotIndex + 1}`}
-              />
-            ))}
-          </div>
+          {total > 1 ? (
+            <div className="mt-5 flex justify-center gap-2 lg:justify-start">
+              {list.map((item, dotIndex) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => goTo(dotIndex, dotIndex > index ? 1 : -1)}
+                  className={`h-1 rounded-full transition-all duration-500 ${
+                    dotIndex === index
+                      ? 'w-8 bg-champagne'
+                      : 'w-3 bg-white/20 hover:bg-white/40'
+                  }`}
+                  aria-label={`Show testimonial ${dotIndex + 1}`}
+                />
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

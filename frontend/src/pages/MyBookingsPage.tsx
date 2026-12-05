@@ -5,6 +5,7 @@ import {
   Hotel,
   Loader2,
   MapPin,
+  MessageSquareQuote,
   Plane,
   Printer,
   Sparkles,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
+import { ReviewDialog } from '@/components/booking/ReviewDialog'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { SmartImage } from '@/components/common/SmartImage'
 import { StatusBadge } from '@/components/common/StatusBadge'
@@ -32,6 +34,7 @@ import {
   useCancelBookingMutation,
   useGetMyBookingsQuery,
 } from '@/store/api/bookingsApi'
+import { useGetMyReviewsQuery } from '@/store/api/reviewsApi'
 import type { Booking } from '@/types'
 
 function extraLabels(booking: Booking) {
@@ -54,9 +57,12 @@ function extraLabels(booking: Booking) {
 
 export function MyBookingsPage() {
   const { data: bookings, isLoading, isError, refetch } = useGetMyBookingsQuery()
+  const { data: myReviews } = useGetMyReviewsQuery()
   const [cancelBooking, { isLoading: isCancelling }] = useCancelBookingMutation()
   const [target, setTarget] = useState<Booking | null>(null)
+  const [reviewTarget, setReviewTarget] = useState<Booking | null>(null)
   const user = useAppSelector((state) => state.auth.user)
+  const reviewedBookingIds = new Set(myReviews?.map((review) => review.booking) ?? [])
 
   const handleCancel = async () => {
     if (!target) {
@@ -267,6 +273,23 @@ export function MyBookingsPage() {
                               <Printer className="mr-2 h-4 w-4" />
                               View &amp; Print Voucher
                             </Button>
+                            {booking.status === 'confirmed' ? (
+                              reviewedBookingIds.has(booking._id) ? (
+                                <Badge variant="success" className="justify-center">
+                                  Review published
+                                </Badge>
+                              ) : (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="w-full"
+                                  onClick={() => setReviewTarget(booking)}
+                                >
+                                  <MessageSquareQuote className="mr-2 h-4 w-4" />
+                                  Leave a review
+                                </Button>
+                              )
+                            ) : null}
                             {canCancel ? (
                               <Button
                                 variant="ghost"
@@ -309,6 +332,16 @@ export function MyBookingsPage() {
         cancelLabel="Keep booking"
         loading={isCancelling}
         onConfirm={handleCancel}
+      />
+
+      <ReviewDialog
+        booking={reviewTarget}
+        open={Boolean(reviewTarget)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setReviewTarget(null)
+          }
+        }}
       />
 
       {isCancelling ? (

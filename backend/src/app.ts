@@ -4,6 +4,7 @@ import adminRoutes from './routes/admin';
 import authRoutes from './routes/auth';
 import bookingRoutes from './routes/bookings';
 import roomRoutes from './routes/rooms';
+import reviewRoutes from './routes/reviews';
 import { errorHandler, notFound } from './middleware/errorHandler';
 
 const app = express();
@@ -79,6 +80,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/rooms', roomRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api', reviewRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

@@ -5,11 +5,13 @@ import { cn } from '@/lib/utils'
 interface LuxuryLoadingStateProps {
   className?: string
   compact?: boolean
+  slow?: boolean
 }
 
 export function LuxuryLoadingState({
   className,
   compact = false,
+  slow = false,
 }: LuxuryLoadingStateProps) {
   return (
     <div
@@ -52,6 +54,14 @@ export function LuxuryLoadingState({
         Our concierge is waking the reservations desk and curating your suites.
         This can take a few moments on a first visit.
       </p>
+      {slow ? (
+        <p
+          className="mt-4 rounded-full border border-champagne/40 bg-champagne/10 px-4 py-1.5 text-xs font-semibold text-navy"
+          role="status"
+        >
+          Waking up server, please wait a moment…
+        </p>
+      ) : null}
     </div>
   )
 }

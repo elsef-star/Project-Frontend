@@ -3,8 +3,11 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import { AdminRoute } from '@/components/common/AdminRoute'
 import { ProtectedRoute } from '@/components/common/ProtectedRoute'
 import { Layout } from '@/components/layout/Layout'
+import { AboutPage } from '@/pages/AboutPage'
 import { AdminDashboardPage } from '@/pages/AdminDashboardPage'
+import { ContactPage } from '@/pages/ContactPage'
 import { FloorMapPage } from '@/pages/FloorMapPage'
+import { GalleryPage } from '@/pages/GalleryPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { MyBookingsPage } from '@/pages/MyBookingsPage'
@@ -35,6 +38,9 @@ function App() {
           <Route path="rooms" element={<RoomsPage />} />
           <Route path="rooms/:id" element={<RoomDetailsPage />} />
           <Route path="floor-map" element={<FloorMapPage />} />
+          <Route path="gallery" element={<GalleryPage />} />
+          <Route path="about" element={<AboutPage />} />
+          <Route path="contact" element={<ContactPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />

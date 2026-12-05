@@ -15,6 +15,8 @@ export interface IRoom extends Document {
   images: string[];
   isActive: boolean;
   isFeatured: boolean;
+  averageRating: number;
+  reviewCount: number;
   offerTitle?: string;
   offerDescription?: string;
   offerPrice?: number;
@@ -80,6 +82,17 @@ const roomSchema = new Schema<IRoom>({
   isFeatured: {
     type: Boolean,
     default: false,
+  },
+  averageRating: {
+    type: Number,
+    default: 0,
+    min: 0,
+    max: 5,
+  },
+  reviewCount: {
+    type: Number,
+    default: 0,
+    min: 0,
   },
   offerTitle: {
     type: String,

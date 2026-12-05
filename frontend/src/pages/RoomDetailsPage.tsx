@@ -30,6 +30,7 @@ import {
   formatDateRange,
   getDefaultStay,
 } from '@/lib/format'
+import { useSeo } from '@/hooks/useSeo'
 import { ROOM_FALLBACK_IMAGE } from '@/lib/images'
 import {
   EASE_LUXE,
@@ -42,7 +43,7 @@ import {
   getRoomFacts,
   ROOM_PERKS,
 } from '@/lib/roomFacts'
-import { useGetRoomQuery } from '@/store/api/roomsApi'
+import { useGetBookedDatesQuery, useGetRoomQuery } from '@/store/api/roomsApi'
 import type { Booking } from '@/types'
 
 export function RoomDetailsPage() {
@@ -50,6 +51,15 @@ export function RoomDetailsPage() {
   const { data: room, isLoading, isError, refetch } = useGetRoomQuery(id ?? '', {
     skip: !id,
   })
+  useSeo({
+    title: room?.title ?? 'Rooms & Suites',
+    description:
+      'Explore suite details, live availability, verified guest reviews, and transparent rates at Caspian Horizon Hotel in Baku.',
+    path: `/rooms/${id ?? ''}`,
+  })
+
+  const { data: liveBookedDates } = useGetBookedDatesQuery(id ?? '', { skip: !id })
+  const bookedDates = liveBookedDates ?? room?.bookedDateRanges ?? []
   const defaults = getDefaultStay()
   const [checkIn, setCheckIn] = useState(defaults.checkIn)
   const [checkOut, setCheckOut] = useState(defaults.checkOut)
@@ -380,6 +390,7 @@ export function RoomDetailsPage() {
                   onCheckInChange={setCheckIn}
                   onCheckOutChange={setCheckOut}
                   onGuestsChange={setGuests}
+                  bookedDates={bookedDates}
                   onBooked={(booking) => {
                     setConfirmedBooking(booking)
                     setConfirmationOpen(true)

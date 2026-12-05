@@ -14,7 +14,6 @@ import {
 const router = Router();
 
 const ROOM_TYPES: RoomType[] = ['Standard', 'Deluxe', 'Suite', 'Penthouse'];
-const ACTIVE_BOOKING_STATUSES = ['pending', 'confirmed'];
 
 function parseRoomType(value: unknown): RoomType | null {
   if (typeof value !== 'string') {
@@ -134,7 +133,7 @@ router.get(
     const [rooms, overlappingBookings] = await Promise.all([
       Room.find({ isActive: true }).sort({ floor: 1, roomNumber: 1 }).lean(),
       Booking.find({
-        status: { $in: ACTIVE_BOOKING_STATUSES },
+        status: { $ne: 'cancelled' },
         checkIn: { $lt: checkOut },
         checkOut: { $gt: checkIn },
       })
@@ -152,6 +151,41 @@ router.get(
     }));
 
     res.json(roomsWithAvailability);
+  })
+);
+
+router.get(
+  '/:id/booked-dates',
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      res.status(400).json({ message: 'Invalid room identifier.' });
+      return;
+    }
+
+    const roomExists = await Room.exists({ _id: id });
+
+    if (!roomExists) {
+      res.status(404).json({ message: 'Room not found.' });
+      return;
+    }
+
+    const bookings = await Booking.find({
+      room: id,
+      status: { $ne: 'cancelled' },
+    })
+      .select('checkIn checkOut status')
+      .sort({ checkIn: 1 })
+      .lean();
+
+    res.json(
+      bookings.map((booking) => ({
+        checkIn: booking.checkIn,
+        checkOut: booking.checkOut,
+        status: booking.status,
+      }))
+    );
   })
 );
 
@@ -174,7 +208,7 @@ router.get(
 
     const bookedDateRanges = await Booking.find({
       room: room._id,
-      status: { $in: ACTIVE_BOOKING_STATUSES },
+      status: { $ne: 'cancelled' },
     })
       .select('checkIn checkOut status')
       .sort({ checkIn: 1 })

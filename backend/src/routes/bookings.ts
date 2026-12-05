@@ -3,12 +3,17 @@ import { adminOnly, protect } from '../middleware/auth';
 import {
   Booking,
   BookingStatus,
+  IBooking,
   IBookingExtras,
   PaymentMethod,
   PaymentStatus,
 } from '../models/Booking';
 import { Room } from '../models/Room';
 import { asyncHandler } from '../utils/asyncHandler';
+import {
+  BookingConflictError,
+  createBookingAtomically,
+} from '../utils/bookingLock';
 import { calculateBookingTotal, calculatePromoDiscount } from '../utils/pricing';
 import {
   calculateNights,
@@ -21,7 +26,6 @@ import {
 
 const router = Router();
 
-const ACTIVE_BOOKING_STATUSES: BookingStatus[] = ['pending', 'confirmed'];
 const BOOKING_STATUSES: BookingStatus[] = ['pending', 'confirmed', 'cancelled'];
 
 function parseExtras(value: unknown): IBookingExtras {
@@ -110,7 +114,7 @@ router.post(
 
     const overlappingBooking = await Booking.exists({
       room: room._id,
-      status: { $in: ACTIVE_BOOKING_STATUSES },
+      status: { $ne: 'cancelled' },
       checkIn: { $lt: checkOut },
       checkOut: { $gt: checkIn },
     });
@@ -218,22 +222,33 @@ router.post(
     const totalPrice = roundCurrency(subtotal - discountAmount);
     const status: BookingStatus = paymentMethod === 'card' ? 'confirmed' : 'pending';
 
-    const booking = await Booking.create({
-      user: userId,
-      room: room._id,
-      checkIn,
-      checkOut,
-      guests,
-      extras,
-      totalPrice,
-      discountAmount,
-      promoCode: promoCode || undefined,
-      paymentMethod,
-      paymentStatus: expectedPaymentStatus,
-      cardLast4,
-      status,
-      specialRequests: specialRequests || undefined,
-    });
+    let booking: IBooking;
+
+    try {
+      booking = await createBookingAtomically({
+        user: userId,
+        room: room._id,
+        checkIn,
+        checkOut,
+        guests,
+        extras,
+        totalPrice,
+        discountAmount,
+        promoCode: promoCode || undefined,
+        paymentMethod,
+        paymentStatus: expectedPaymentStatus,
+        cardLast4,
+        status,
+        specialRequests: specialRequests || undefined,
+      });
+    } catch (error) {
+      if (error instanceof BookingConflictError) {
+        res.status(409).json({ message: error.message });
+        return;
+      }
+
+      throw error;
+    }
 
     await booking.populate('room', 'roomNumber title type pricePerNight images floor');
 

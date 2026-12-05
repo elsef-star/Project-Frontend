@@ -4,7 +4,6 @@ import {
   AlertCircle,
   Building2,
   CalendarCheck,
-  CalendarDays,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -22,10 +21,13 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { CreditCardPreview } from '@/components/booking/CreditCardPreview'
+import { DateRangePicker } from '@/components/booking/DateRangePicker'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { stayConflicts } from '@/lib/dateAvailability'
 import { getApiErrorMessage, getApiErrorStatus } from '@/lib/errors'
 import {
   formatCurrency,
@@ -33,7 +35,6 @@ import {
   formatDate,
   isValidStay,
   nightsBetween,
-  toDateInputValue,
 } from '@/lib/format'
 import {
   detectCardBrand,
@@ -52,6 +53,7 @@ import { useCreateBookingMutation } from '@/store/api/bookingsApi'
 import type {
   Booking,
   BookingExtras,
+  BookedDateRange,
   PaymentMethod,
   PaymentStatus,
   Room,
@@ -66,6 +68,7 @@ interface BookingFormProps {
   onCheckOutChange: (value: string) => void
   onGuestsChange: (value: number) => void
   showDateFields?: boolean
+  bookedDates?: BookedDateRange[]
   onBooked?: (booking: Booking) => void
 }
 
@@ -110,6 +113,7 @@ export function BookingForm({
   onCheckOutChange,
   onGuestsChange,
   showDateFields = true,
+  bookedDates = [],
   onBooked,
 }: BookingFormProps) {
   const token = useAppSelector((state) => state.auth.token)
@@ -133,6 +137,12 @@ export function BookingForm({
 
   const nights = nightsBetween(checkIn, checkOut)
   const stayValid = isValidStay(checkIn, checkOut)
+  const conflict = stayConflicts(checkIn, checkOut, bookedDates)
+  const availabilityLabel = conflict
+    ? 'Booked for selected dates'
+    : stayValid
+      ? 'Available'
+      : 'Select dates'
   const roomTotal = room.pricePerNight * nights
   const breakfastTotal = extras.breakfast ? 25 * nights : 0
   const transferTotal = extras.airportTransfer ? 50 : 0
@@ -142,7 +152,6 @@ export function BookingForm({
   const discountAmount = calculatePromoDiscount(promoInput, subtotal)
   const total = Math.round((subtotal - discountAmount) * 100) / 100
   const guestsValid = Number.isInteger(guests) && guests >= 1 && guests <= room.capacity
-  const today = toDateInputValue(new Date())
   const paymentStatus: PaymentStatus = paymentMethod === 'card' ? 'paid' : 'unpaid'
   const cardValid =
     isCardNumberComplete(cardNumber) &&
@@ -153,6 +162,7 @@ export function BookingForm({
   const canSubmit =
     !isLoading &&
     stayValid &&
+    !conflict &&
     guestsValid &&
     (paymentMethod !== 'card' || cardValid)
 
@@ -174,6 +184,11 @@ export function BookingForm({
 
     if (!stayValid) {
       toast.error('Please select a check-out date after your check-in date.')
+      return
+    }
+
+    if (conflict) {
+      toast.error('This suite is booked for the selected dates. Please choose other dates.')
       return
     }
 
@@ -243,36 +258,28 @@ export function BookingForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {showDateFields ? (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="booking-check-in" className="flex items-center gap-2">
-              <CalendarDays className="h-4 w-4 text-accent" />
-              Check-in
-            </Label>
-            <Input
-              id="booking-check-in"
-              type="date"
-              min={today}
-              value={checkIn}
-              onChange={(event) => onCheckInChange(event.target.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="booking-check-out" className="flex items-center gap-2">
-              <CalendarDays className="h-4 w-4 text-accent" />
-              Check-out
-            </Label>
-            <Input
-              id="booking-check-out"
-              type="date"
-              min={checkIn || today}
-              value={checkOut}
-              onChange={(event) => onCheckOutChange(event.target.value)}
-            />
+        <div className="space-y-3">
+          <DateRangePicker
+            checkIn={checkIn}
+            checkOut={checkOut}
+            bookedRanges={bookedDates}
+            onCheckInChange={onCheckInChange}
+            onCheckOutChange={onCheckOutChange}
+            idPrefix="booking"
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={conflict ? 'destructive' : stayValid ? 'success' : 'outline'}>
+              {availabilityLabel}
+            </Badge>
+            {nights > 0 ? (
+              <span className="text-xs text-muted-foreground">
+                {nights} {nights === 1 ? 'night' : 'nights'} selected
+              </span>
+            ) : null}
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-between rounded-xl border border-border bg-white p-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-white p-3 text-sm">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">
               Selected stay
@@ -281,9 +288,12 @@ export function BookingForm({
               {formatDate(checkIn)} — {formatDate(checkOut)}
             </p>
           </div>
-          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold">
-            {nights} {nights === 1 ? 'night' : 'nights'}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={conflict ? 'destructive' : 'success'}>{availabilityLabel}</Badge>
+            <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold">
+              {nights} {nights === 1 ? 'night' : 'nights'}
+            </span>
+          </div>
         </div>
       )}
 

@@ -3,6 +3,8 @@ import {
   ArrowRight,
   ArrowLeftRight,
   CalendarDays,
+  CalendarX2,
+  CheckCircle2,
   Filter,
   RotateCcw,
   SearchX,
@@ -20,6 +22,7 @@ import { RoomCompareDialog } from '@/components/rooms/RoomCompareDialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -28,11 +31,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { formatCurrency, formatDate } from '@/lib/format'
+import {
+  formatCurrency,
+  formatDate,
+  isValidStay,
+  toDateInputValue,
+} from '@/lib/format'
 import { HOTEL_IMAGES } from '@/lib/images'
 import { EASE_LUXE } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import { useGetRoomsQuery } from '@/store/api/roomsApi'
+import { useSeo } from '@/hooks/useSeo'
+import { useSlowRequest } from '@/hooks/useSlowRequest'
+import {
+  useGetRoomAvailabilityQuery,
+  useGetRoomsQuery,
+} from '@/store/api/roomsApi'
 import type { Booking, Room, RoomFilters, RoomType } from '@/types'
 
 const roomTypes: Array<RoomType | 'All'> = [
@@ -46,6 +59,13 @@ const roomTypes: Array<RoomType | 'All'> = [
 const MAX_PRICE = 1600
 
 export function RoomsPage() {
+  useSeo({
+    title: 'Rooms & Suites',
+    description:
+      'Browse and compare Caspian Horizon suites in Baku with live availability, sea views, transparent rates, and instant reservations.',
+    path: '/rooms',
+  })
+
   const [searchParams] = useSearchParams()
   const initialGuests = Number(searchParams.get('guests')) || 1
   const checkIn = searchParams.get('checkIn')
@@ -64,6 +84,18 @@ export function RoomsPage() {
   const [compareOpen, setCompareOpen] = useState(false)
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null)
   const [confirmationOpen, setConfirmationOpen] = useState(false)
+  const [stayCheckIn, setStayCheckIn] = useState(checkIn ?? '')
+  const [stayCheckOut, setStayCheckOut] = useState(checkOut ?? '')
+
+  const hasDates = isValidStay(stayCheckIn, stayCheckOut)
+  const { data: availability, isFetching: isAvailabilityFetching } =
+    useGetRoomAvailabilityQuery(
+      { checkIn: stayCheckIn, checkOut: stayCheckOut },
+      { skip: !hasDates }
+    )
+  const availabilityById = new Map(
+    (availability ?? []).map((room) => [room._id, room.isAvailable])
+  )
 
   const filters: RoomFilters = {
     type: type === 'All' ? undefined : type,
@@ -74,6 +106,7 @@ export function RoomsPage() {
 
   const { data: rooms, isLoading, isFetching, isError, refetch } =
     useGetRoomsQuery(filters)
+  const isSlow = useSlowRequest(isLoading, 3000)
 
   const resetFilters = () => {
     setType('All')
@@ -177,6 +210,38 @@ export function RoomsPage() {
                 </div>
 
                 <div className="space-y-6">
+                  <div className="space-y-2 rounded-xl border border-border bg-ivory/60 p-3">
+                    <Label className="flex items-center gap-2">
+                      <CalendarDays className="h-3.5 w-3.5 text-accent" />
+                      Your dates
+                    </Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Input
+                        type="date"
+                        aria-label="Check-in date"
+                        min={toDateInputValue(new Date())}
+                        value={stayCheckIn}
+                        onChange={(event) => setStayCheckIn(event.target.value)}
+                        className="h-9 px-2 text-xs"
+                      />
+                      <Input
+                        type="date"
+                        aria-label="Check-out date"
+                        min={stayCheckIn || toDateInputValue(new Date())}
+                        value={stayCheckOut}
+                        onChange={(event) => setStayCheckOut(event.target.value)}
+                        className="h-9 px-2 text-xs"
+                      />
+                    </div>
+                    <p className="text-[10px] leading-4 text-muted-foreground">
+                      {hasDates
+                        ? isAvailabilityFetching
+                          ? 'Checking live availability…'
+                          : 'Live availability is shown on each suite below.'
+                        : 'Add valid dates to check live room availability.'}
+                    </p>
+                  </div>
+
                   <div>
                     <Label className="mb-2 block">Room Type</Label>
                     <div className="flex flex-wrap gap-1.5">
@@ -285,7 +350,7 @@ export function RoomsPage() {
               ) : null}
             </div>
 
-            {isLoading ? <LuxuryLoadingState /> : null}
+            {isLoading ? <LuxuryLoadingState slow={isSlow} /> : null}
 
             {isError ? (
               <Card>
@@ -312,7 +377,30 @@ export function RoomsPage() {
                       delay: Math.min(index, 5) * 0.05,
                       ease: EASE_LUXE,
                     }}
+                    className="relative"
                   >
+                    {hasDates && availability && !isAvailabilityFetching ? (
+                      <Badge
+                        variant={
+                          availabilityById.get(room._id) === false
+                            ? 'destructive'
+                            : 'success'
+                        }
+                        className="pointer-events-none absolute right-3 top-3 z-10 gap-1 shadow-sm"
+                      >
+                        {availabilityById.get(room._id) === false ? (
+                          <>
+                            <CalendarX2 className="h-3 w-3" />
+                            Booked for selected dates
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle2 className="h-3 w-3" />
+                            Available
+                          </>
+                        )}
+                      </Badge>
+                    ) : null}
                     <RoomCard
                       room={room}
                       onQuickView={openQuickView}

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /my-bookings
+Disallow: /profile
+Disallow: /login
+Disallow: /register
+
+Sitemap: https://caspian-horizon-hotel.vercel.app/sitemap.xml

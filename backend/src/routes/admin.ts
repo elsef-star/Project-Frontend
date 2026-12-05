@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { adminOnly, protect } from '../middleware/auth';
 import { Booking } from '../models/Booking';
+import { Review } from '../models/Review';
 import { Room } from '../models/Room';
 import { User } from '../models/User';
 import { asyncHandler } from '../utils/asyncHandler';
+import { isValidObjectId, roundCurrency } from '../utils/validation';
 
 const router = Router();
 
@@ -12,6 +14,7 @@ interface PublicUserSource {
   name: string;
   email: string;
   role: string;
+  isBlocked?: boolean;
   createdAt: Date;
 }
 
@@ -21,8 +24,14 @@ function toPublicUser(user: PublicUserSource) {
     name: user.name,
     email: user.email,
     role: user.role,
+    isBlocked: Boolean(user.isBlocked),
     createdAt: user.createdAt,
   };
+}
+
+function isPrimaryAdmin(email: string): boolean {
+  const configured = (process.env.ADMIN_EMAIL ?? '').trim().toLowerCase();
+  return configured !== '' && email.toLowerCase() === configured;
 }
 
 router.get(
@@ -139,6 +148,111 @@ router.get(
       .sort({ createdAt: -1 });
 
     res.json(users.map(toPublicUser));
+  })
+);
+
+router.patch(
+  '/users/:id/block',
+  protect,
+  adminOnly,
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      res.status(400).json({ message: 'Invalid user identifier.' });
+      return;
+    }
+
+    const user = await User.findById(id);
+
+    if (!user) {
+      res.status(404).json({ message: 'User not found.' });
+      return;
+    }
+
+    if (user.role === 'admin' || isPrimaryAdmin(user.email)) {
+      res.status(403).json({ message: 'The administrator account cannot be suspended.' });
+      return;
+    }
+
+    user.isBlocked =
+      typeof req.body?.isBlocked === 'boolean'
+        ? req.body.isBlocked
+        : !user.isBlocked;
+    await user.save();
+
+    res.json(toPublicUser(user));
+  })
+);
+
+router.get(
+  '/users/:id/bookings',
+  protect,
+  adminOnly,
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      res.status(400).json({ message: 'Invalid user identifier.' });
+      return;
+    }
+
+    const user = await User.findById(id).select('name email');
+
+    if (!user) {
+      res.status(404).json({ message: 'User not found.' });
+      return;
+    }
+
+    const bookings = await Booking.find({ user: id })
+      .populate('room', 'roomNumber title type pricePerNight')
+      .sort({ createdAt: -1 });
+
+    const totalSpend = roundCurrency(
+      bookings
+        .filter((booking) => booking.status !== 'cancelled')
+        .reduce((total, booking) => total + booking.totalPrice, 0)
+    );
+
+    res.json({
+      bookings,
+      bookingCount: bookings.length,
+      totalSpend,
+    });
+  })
+);
+
+router.delete(
+  '/users/:id',
+  protect,
+  adminOnly,
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      res.status(400).json({ message: 'Invalid user identifier.' });
+      return;
+    }
+
+    const user = await User.findById(id).select('name email role');
+
+    if (!user) {
+      res.status(404).json({ message: 'User not found.' });
+      return;
+    }
+
+    if (user.role === 'admin' || isPrimaryAdmin(user.email)) {
+      res.status(403).json({ message: 'Administrator accounts cannot be deleted.' });
+      return;
+    }
+
+    await Promise.all([
+      Booking.deleteMany({ user: id }),
+      Review.deleteMany({ user: id }),
+    ]);
+    await User.findByIdAndDelete(id);
+
+    res.json({ message: 'User deleted successfully.' });
   })
 );
 

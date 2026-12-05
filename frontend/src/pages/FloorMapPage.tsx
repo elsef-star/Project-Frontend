@@ -22,6 +22,7 @@ import {
 } from '@/components/booking/ArchitecturalFloorPlan'
 import { BookingForm } from '@/components/booking/BookingForm'
 import { BookingConfirmationDialog } from '@/components/common/BookingConfirmationDialog'
+import { useSlowRequest } from '@/hooks/useSlowRequest'
 import { LuxuryLoadingState } from '@/components/common/LuxuryLoadingState'
 import { SmartImage } from '@/components/common/SmartImage'
 import { Badge } from '@/components/ui/badge'
@@ -43,7 +44,10 @@ import {
 } from '@/lib/format'
 import { EASE_LUXE } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import { useGetRoomAvailabilityQuery } from '@/store/api/roomsApi'
+import {
+  useGetBookedDatesQuery,
+  useGetRoomAvailabilityQuery,
+} from '@/store/api/roomsApi'
 import type { Booking, RoomWithAvailability } from '@/types'
 
 const FLOORS = [
@@ -102,6 +106,10 @@ export function FloorMapPage() {
   const [highlight, setHighlight] = useState<BlueprintHighlight>('all')
   const [selectedRoom, setSelectedRoom] =
     useState<RoomWithAvailability | null>(null)
+  const { data: selectedBookedDates } = useGetBookedDatesQuery(
+    selectedRoom?._id ?? '',
+    { skip: !selectedRoom }
+  )
   const [sheetOpen, setSheetOpen] = useState(false)
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null)
   const [confirmationOpen, setConfirmationOpen] = useState(false)
@@ -117,6 +125,7 @@ export function FloorMapPage() {
     { checkIn, checkOut },
     { skip: !validStay }
   )
+  const isSlow = useSlowRequest(isLoading, 3000)
 
   const today = toDateInputValue(new Date())
   const activeFloorConfig = FLOORS.find((floor) => floor.value === activeFloor) ?? FLOORS[0]
@@ -453,7 +462,7 @@ export function FloorMapPage() {
                 </div>
 
                 <div className="arch-grid relative overflow-hidden p-3 md:p-6">
-                  {isLoading ? <LuxuryLoadingState compact /> : null}
+                  {isLoading ? <LuxuryLoadingState compact slow={isSlow} /> : null}
 
                   {isError ? (
                     <div className="flex flex-col items-center gap-4 py-20 text-center">
@@ -580,6 +589,7 @@ export function FloorMapPage() {
                     onCheckOutChange={updateCheckOut}
                     onGuestsChange={updateGuests}
                     showDateFields={false}
+                    bookedDates={selectedBookedDates ?? []}
                     onBooked={(booking) => {
                       setSheetOpen(false)
                       setConfirmedBooking(booking)

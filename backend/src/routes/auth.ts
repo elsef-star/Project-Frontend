@@ -12,6 +12,7 @@ interface PublicUserSource {
   name: string;
   email: string;
   role: UserRole;
+  isBlocked?: boolean;
   phone?: string;
   preferences?: IUserPreferences;
   createdAt: Date;
@@ -26,6 +27,7 @@ function toPublicUser(user: PublicUserSource) {
     name: user.name,
     email: user.email,
     role: user.role,
+    isBlocked: Boolean(user.isBlocked),
     phone: user.phone,
     preferences: user.preferences,
     createdAt: user.createdAt,
@@ -97,6 +99,11 @@ router.post(
 
     if (!user || !(await user.comparePassword(password))) {
       res.status(401).json({ message: 'Invalid email or password.' });
+      return;
+    }
+
+    if (user.isBlocked) {
+      res.status(403).json({ message: 'Account is suspended' });
       return;
     }
 

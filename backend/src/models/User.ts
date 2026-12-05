@@ -15,6 +15,7 @@ export interface IUser extends Document {
   email: string;
   password: string;
   role: UserRole;
+  isBlocked: boolean;
   phone?: string;
   preferences?: IUserPreferences;
   createdAt: Date;
@@ -72,6 +73,10 @@ const userSchema = new Schema<IUser>({
     type: String,
     enum: ['user', 'admin'],
     default: 'user',
+  },
+  isBlocked: {
+    type: Boolean,
+    default: false,
   },
   phone: {
     type: String,

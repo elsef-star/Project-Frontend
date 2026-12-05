@@ -32,6 +32,8 @@ export function BookingConfirmationDialog({
     booking && typeof booking.room !== 'string'
       ? `${booking.room.title} · Room ${booking.room.roomNumber}`
       : 'Caspian Horizon suite'
+  const instantlyConfirmed =
+    booking?.status === 'confirmed' && booking.paymentStatus === 'paid'
 
   const copyReference = async () => {
     try {
@@ -56,14 +58,17 @@ export function BookingConfirmationDialog({
             <Check className="h-8 w-8" strokeWidth={2.5} />
           </motion.span>
           <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.32em] text-champagne">
-            Reservation received
+            {instantlyConfirmed ? 'Reservation confirmed' : 'Reservation received'}
           </p>
           <DialogTitle className="mt-2 font-serif text-3xl text-ivory">
-            Your escape is requested
+            {instantlyConfirmed
+              ? 'Your escape is confirmed'
+              : 'Your escape is requested'}
           </DialogTitle>
           <DialogDescription className="mx-auto mt-2 max-w-xs text-sm leading-6 text-ivory/65">
-            Our concierge team will confirm your suite shortly. Your stay details
-            are saved to your account.
+            {instantlyConfirmed
+              ? 'Your suite is reserved and your voucher is ready. We look forward to welcoming you.'
+              : 'Our concierge team will confirm your suite shortly. Your stay details are saved to your account.'}
           </DialogDescription>
         </div>
 
@@ -90,7 +95,10 @@ export function BookingConfirmationDialog({
                 {formatDateRange(booking.checkIn, booking.checkOut)}
               </p>
               <div className="flex items-center justify-between pt-2">
-                <Badge variant="warning" className="capitalize">
+                <Badge
+                  variant={instantlyConfirmed ? 'success' : 'warning'}
+                  className="capitalize"
+                >
                   {booking.status}
                 </Badge>
                 <span className="font-serif text-xl font-semibold text-navy">

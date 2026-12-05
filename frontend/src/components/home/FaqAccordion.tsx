@@ -8,7 +8,7 @@ const FAQS = [
   {
     question: 'What are your check-in and check-out times?',
     answer:
-      'Check-in begins at 3:00 PM and check-out is at 12:00 PM. Early arrival and late departure can be arranged subject to availability. Simply share your flight details with the concierge and we will prepare the suite around your schedule.',
+      'Check-in begins at 2:00 PM and check-out is at 12:00 PM. Early arrival and late departure can be arranged subject to availability. Share your flight details with the concierge and we will prepare the suite around your schedule.',
   },
   {
     question: 'Is Caspian Spa access included in every stay?',
@@ -23,7 +23,12 @@ const FAQS = [
   {
     question: 'What is your cancellation policy?',
     answer:
-      'Reservations may be cancelled without charge up to 72 hours before arrival. Cancellations within 72 hours may incur one night’s room rate. Peak dates and specialty suites may carry bespoke terms, which are confirmed at the time of booking.',
+      'Reservations may be cancelled without charge up to 48 hours before arrival. Cancellations within 48 hours may incur one night’s room rate. Peak dates and specialty suites may carry bespoke terms, which are confirmed at the time of booking.',
+  },
+  {
+    question: 'Is parking available at the hotel?',
+    answer:
+      'Yes. Secure on-site parking is complimentary for in-house guests, with a covered arrival bay at the main entrance. Valet service is available daily from 07:00 to 23:00, and electric-vehicle charging can be reserved through the concierge.',
   },
   {
     question: 'Are children and pets welcome?',
