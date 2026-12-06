@@ -12,6 +12,11 @@ export const contactApi = baseApi.injectEndpoints({
     }),
     getAdminMessages: builder.query<ContactMessagesResponse, void>({
       query: () => '/admin/messages',
+      transformResponse: (response: ContactMessagesResponse | null | undefined) => ({
+        messages: Array.isArray(response?.messages) ? response.messages : [],
+        unreadCount:
+          typeof response?.unreadCount === 'number' ? response.unreadCount : 0,
+      }),
       providesTags: ['Messages'],
     }),
     markMessageRead: builder.mutation<ContactMessage, { id: string; isRead?: boolean }>({

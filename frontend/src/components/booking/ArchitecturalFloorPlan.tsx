@@ -212,6 +212,83 @@ function SuiteCard({
   )
 }
 
+function MobileSuiteCard({
+  room,
+  dimmed,
+  selected,
+  onSelect,
+}: {
+  room: RoomWithAvailability
+  dimmed: boolean
+  selected: boolean
+  onSelect: (room: RoomWithAvailability) => void
+}) {
+  const Icon = ROOM_ICON[room.type]
+
+  return (
+    <motion.button
+      type="button"
+      onClick={() => onSelect(room)}
+      whileTap={{ scale: 0.98 }}
+      aria-label={`${room.title}, room ${room.roomNumber}, ${
+        room.isAvailable ? 'available' : 'booked for selected dates'
+      }, ${formatCurrency(room.pricePerNight)} per night`}
+      className={cn(
+        'flex min-w-0 flex-col overflow-hidden rounded-xl border bg-navy text-left shadow-sm',
+        room.isAvailable ? 'border-emerald-300/70' : 'border-slate-500/50',
+        dimmed && 'opacity-40',
+        selected && 'border-champagne ring-2 ring-champagne/50'
+      )}
+    >
+      <div className="relative aspect-[4/3] w-full">
+        <SmartImage
+          src={room.images[0]}
+          alt=""
+          containerClassName="absolute inset-0"
+          imageClassName="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/30 to-transparent" />
+        <span className="absolute left-2 top-2 rounded-md bg-navy/85 px-2 py-1 font-serif text-sm font-semibold leading-none text-ivory">
+          {room.roomNumber}
+        </span>
+        <span
+          className={cn(
+            'absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full',
+            room.isAvailable
+              ? 'bg-emerald-500 text-white'
+              : 'bg-slate-600 text-slate-200'
+          )}
+        >
+          {room.isAvailable ? (
+            <CheckCircle2 className="h-3.5 w-3.5" />
+          ) : (
+            <Lock className="h-3.5 w-3.5" />
+          )}
+        </span>
+      </div>
+      <div className="space-y-1 p-2.5">
+        <div className="flex items-center gap-1.5">
+          <Icon className="h-3.5 w-3.5 shrink-0 text-champagne" />
+          <p className="truncate font-serif text-sm font-semibold text-ivory">
+            {room.title}
+          </p>
+        </div>
+        <p className="font-serif text-base font-semibold text-ivory">
+          {formatCurrency(room.pricePerNight)}
+        </p>
+        <p
+          className={cn(
+            'text-[9px] font-bold uppercase tracking-wider',
+            room.isAvailable ? 'text-emerald-300' : 'text-rose-300'
+          )}
+        >
+          {room.isAvailable ? 'Available · tap to reserve' : 'Reserved'}
+        </p>
+      </div>
+    </motion.button>
+  )
+}
+
 function RichHoverPreview({ room }: { room: RoomWithAvailability | null }) {
   const facts = room ? getRoomFacts(room) : null
 
@@ -329,9 +406,10 @@ export function ArchitecturalFloorPlan({
     ))
 
   return (
-    <div className="overflow-x-auto pb-12 pt-6 [scrollbar-width:thin]">
-      <div className="mx-auto w-max px-2 sm:px-6">
-        <motion.div
+    <div className="w-full min-w-0 max-w-full">
+      <div className="hidden w-full max-w-full overflow-x-auto overscroll-x-contain pb-12 pt-6 [-webkit-overflow-scrolling:touch] sm:block [scrollbar-width:thin]">
+        <div className="mx-auto w-max px-6">
+          <motion.div
           animate={{
             rotateX: is3d ? 32 : 0,
             rotateZ: is3d ? -8 : 0,
@@ -507,7 +585,20 @@ export function ArchitecturalFloorPlan({
           </div>
         </motion.div>
 
-        <RichHoverPreview room={hoveredRoom} />
+          <RichHoverPreview room={hoveredRoom} />
+        </div>
+      </div>
+
+      <div className="grid w-full grid-cols-2 gap-3 px-1 pb-2 pt-2 sm:hidden">
+        {sortedRooms.map((room) => (
+          <MobileSuiteCard
+            key={room._id}
+            room={room}
+            dimmed={!matchesHighlight(room, highlight)}
+            selected={selectedRoomId === room._id}
+            onSelect={onRoomSelect}
+          />
+        ))}
       </div>
     </div>
   )

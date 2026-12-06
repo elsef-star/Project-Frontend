@@ -5,7 +5,7 @@ import authRoutes from './routes/auth';
 import bookingRoutes from './routes/bookings';
 import contactRoutes from './routes/contact';
 import roomRoutes from './routes/rooms';
-import reviewRoutes from './routes/reviews';
+import reviewRoutes, { roomReviewRoutes } from './routes/reviews';
 import { errorHandler, notFound } from './middleware/errorHandler';
 
 const app = express();
@@ -79,10 +79,11 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/rooms', roomRoutes);
+app.use('/api/rooms', roomReviewRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/admin', adminRoutes);
-app.use('/api', contactRoutes);
-app.use('/api', reviewRoutes);
+app.use('/api/contact', contactRoutes);
+app.use('/api/reviews', reviewRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

@@ -28,7 +28,7 @@ function toPublicContactMessage(message: ContactMessageSource) {
 }
 
 router.post(
-  '/contact',
+  '/',
   asyncHandler(async (req, res) => {
     const name = toTrimmedString(req.body?.name);
     const email = toTrimmedString(req.body?.email).toLowerCase();

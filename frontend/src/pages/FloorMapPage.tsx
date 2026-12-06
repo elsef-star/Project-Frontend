@@ -431,9 +431,9 @@ export function FloorMapPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -18 }}
               transition={{ type: 'spring', stiffness: 280, damping: 26 }}
-              className="mt-5"
+              className="mt-5 min-w-0 max-w-full"
             >
-              <div className="overflow-hidden rounded-2xl border border-border/70 bg-white shadow-sm">
+              <div className="max-w-full overflow-hidden rounded-2xl border border-border/70 bg-white shadow-sm">
                 <div className="border-b border-border bg-ivory/70 p-5 md:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
@@ -461,7 +461,7 @@ export function FloorMapPage() {
                   </div>
                 </div>
 
-                <div className="arch-grid relative overflow-hidden p-3 md:p-6">
+                <div className="arch-grid relative max-w-full overflow-hidden p-3 md:p-6">
                   {isLoading ? <LuxuryLoadingState compact slow={isSlow} /> : null}
 
                   {isError ? (

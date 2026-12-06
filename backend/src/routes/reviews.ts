@@ -8,6 +8,7 @@ import { asyncHandler } from '../utils/asyncHandler';
 import { isValidObjectId, roundCurrency, toTrimmedString } from '../utils/validation';
 
 const router = Router();
+export const roomReviewRoutes = Router();
 
 function toPublicReview(review: {
   _id: unknown;
@@ -46,7 +47,7 @@ async function recalculateRoomRating(roomId: string): Promise<void> {
 }
 
 router.post(
-  '/reviews',
+  '/',
   protect,
   asyncHandler(async (req, res) => {
     const bookingId = toTrimmedString(req.body?.booking);
@@ -127,7 +128,7 @@ router.post(
 );
 
 router.get(
-  '/reviews',
+  '/',
   asyncHandler(async (_req, res) => {
     const reviews = await Review.find({ rating: { $gte: 4 } })
       .populate('user', 'name')
@@ -140,7 +141,7 @@ router.get(
 );
 
 router.get(
-  '/reviews/my',
+  '/my',
   protect,
   asyncHandler(async (req, res) => {
     const reviews = await Review.find({ user: req.user?.id })
@@ -151,8 +152,8 @@ router.get(
   })
 );
 
-router.get(
-  '/rooms/:id/reviews',
+roomReviewRoutes.get(
+  '/:id/reviews',
   asyncHandler(async (req, res) => {
     const { id } = req.params;
 
