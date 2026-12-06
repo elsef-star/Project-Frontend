@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { ContactMessage } from '../models/ContactMessage';
+import { contactLimiter } from '../middleware/rateLimit';
 import { asyncHandler } from '../utils/asyncHandler';
 import { EMAIL_PATTERN, toTrimmedString } from '../utils/validation';
 
@@ -29,6 +30,7 @@ function toPublicContactMessage(message: ContactMessageSource) {
 
 router.post(
   '/',
+  contactLimiter,
   asyncHandler(async (req, res) => {
     const name = toTrimmedString(req.body?.name);
     const email = toTrimmedString(req.body?.email).toLowerCase();

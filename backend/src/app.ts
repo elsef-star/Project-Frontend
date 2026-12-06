@@ -1,5 +1,6 @@
 import cors, { CorsOptions } from 'cors';
 import express from 'express';
+import helmet from 'helmet';
 import adminRoutes from './routes/admin';
 import authRoutes from './routes/auth';
 import bookingRoutes from './routes/bookings';
@@ -7,47 +8,47 @@ import contactRoutes from './routes/contact';
 import roomRoutes from './routes/rooms';
 import reviewRoutes, { roomReviewRoutes } from './routes/reviews';
 import { errorHandler, notFound } from './middleware/errorHandler';
+import { sanitizePayload } from './middleware/sanitize';
 
 const app = express();
 
-const configuredOrigins = (process.env.FRONTEND_URL ?? '')
+function normalizeOrigin(value: string): string | null {
+  try {
+    const url = new URL(value.trim());
+
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      return null;
+    }
+
+    return `${url.protocol}//${url.host}`;
+  } catch {
+    return null;
+  }
+}
+
+const allowedOrigins = new Set<string>();
+
+(process.env.FRONTEND_URL ?? '')
   .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+  .forEach((origin) => {
+    const normalized = normalizeOrigin(origin);
+
+    if (normalized) {
+      allowedOrigins.add(normalized);
+    }
+  });
+
+if (process.env.NODE_ENV !== 'production') {
+  allowedOrigins.add('http://localhost:5173');
+}
 
 function isAllowedOrigin(origin: string | undefined): boolean {
   if (!origin) {
     return true;
   }
 
-  if (configuredOrigins.includes(origin)) {
-    return true;
-  }
-
-  try {
-    const url = new URL(origin);
-
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-      return false;
-    }
-
-    if (
-      url.hostname === 'localhost' ||
-      url.hostname === '127.0.0.1' ||
-      url.hostname === '::1' ||
-      url.hostname === '[::1]'
-    ) {
-      return true;
-    }
-
-    if (url.hostname.endsWith('.vercel.app') || url.hostname === 'vercel.app') {
-      return true;
-    }
-  } catch {
-    return false;
-  }
-
-  return false;
+  const normalized = normalizeOrigin(origin);
+  return normalized !== null && allowedOrigins.has(normalized);
 }
 
 const corsOptions: CorsOptions = {
@@ -65,9 +66,11 @@ const corsOptions: CorsOptions = {
 };
 
 app.set('trust proxy', 1);
+app.use(helmet());
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use(sanitizePayload);
 
 app.get('/api/health', (_req, res) => {
   res.json({

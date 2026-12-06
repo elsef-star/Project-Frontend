@@ -22,6 +22,7 @@ import {
   parseNumber,
   roundCurrency,
   toTrimmedString,
+  toUtcDateKey,
 } from '../utils/validation';
 
 const router = Router();
@@ -93,8 +94,13 @@ router.post(
       return;
     }
 
-    if (!Number.isInteger(guests) || guests < 1) {
-      res.status(400).json({ message: 'guests must be a positive integer.' });
+    if (toUtcDateKey(checkIn) < toUtcDateKey(new Date())) {
+      res.status(400).json({ message: 'checkIn cannot be in the past.' });
+      return;
+    }
+
+    if (!Number.isInteger(guests) || guests < 1 || guests > 20) {
+      res.status(400).json({ message: 'guests must be between 1 and 20.' });
       return;
     }
 
@@ -182,14 +188,7 @@ router.post(
     const nights = calculateNights(checkIn, checkOut);
     const subtotal = calculateBookingTotal(room.pricePerNight, nights, extras);
     const promoCode = toTrimmedString(req.body?.promoCode).toUpperCase();
-    const requestedDiscount = parseNumber(req.body?.discountAmount) ?? 0;
-
-    if (requestedDiscount < 0) {
-      res.status(400).json({ message: 'discountAmount cannot be negative.' });
-      return;
-    }
-
-    let discountAmount = requestedDiscount;
+    let discountAmount = 0;
 
     if (promoCode) {
       const promoDiscount = calculatePromoDiscount(promoCode, subtotal);
@@ -199,19 +198,7 @@ router.post(
         return;
       }
 
-      if (Math.abs(requestedDiscount - promoDiscount) > 0.01) {
-        res.status(400).json({
-          message: 'discountAmount does not match the applied promo code.',
-        });
-        return;
-      }
-
       discountAmount = promoDiscount;
-    } else if (discountAmount > 0) {
-      res.status(400).json({
-        message: 'A valid promoCode is required to apply a discount.',
-      });
-      return;
     }
 
     if (discountAmount > subtotal) {

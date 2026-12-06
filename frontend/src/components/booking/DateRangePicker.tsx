@@ -9,8 +9,10 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { isDateUnavailable } from '@/lib/dateAvailability'
 import {
+  addDays,
   formatDate,
   formatDateShort,
+  nightsBetween,
   parseDateInput,
   toDateInputValue,
 } from '@/lib/format'
@@ -37,9 +39,10 @@ export function DateRangePicker({
   idPrefix = 'stay',
 }: DateRangePickerProps) {
   const today = parseDateInput(toDateInputValue(new Date())) ?? new Date()
-  const selectedStart = parseDateInput(checkIn)
+  const parsedStart = parseDateInput(checkIn)
+  const selectedStart = parsedStart && parsedStart >= today ? parsedStart : null
   const [month, setMonth] = useState(() => {
-    const base = selectedStart && selectedStart >= today ? selectedStart : today
+    const base = selectedStart ?? today
     return new Date(base.getFullYear(), base.getMonth(), 1)
   })
   const [open, setOpen] = useState(false)
@@ -73,6 +76,15 @@ export function DateRangePicker({
     return time > selectedStart.getTime() && time < end.getTime()
   }
 
+  const selectStart = (date: Date, value: string) => {
+    const nights = Math.max(
+      1,
+      nightsBetween(toDateInputValue(selectedStart ?? date), checkOut)
+    )
+    onCheckInChange(value)
+    onCheckOutChange(toDateInputValue(addDays(date, nights)))
+  }
+
   const handleSelect = (date: Date) => {
     const value = toDateInputValue(date)
 
@@ -81,8 +93,7 @@ export function DateRangePicker({
     }
 
     if (!checkIn || checkOut || date.getTime() <= (selectedStart?.getTime() ?? 0)) {
-      onCheckInChange(value)
-      onCheckOutChange('')
+      selectStart(date, value)
       return
     }
 
@@ -103,8 +114,7 @@ export function DateRangePicker({
       : false
 
     if (blockedInBetween) {
-      onCheckInChange(value)
-      onCheckOutChange('')
+      selectStart(date, value)
       return
     }
 

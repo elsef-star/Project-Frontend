@@ -1,5 +1,5 @@
 import { useState, type ImgHTMLAttributes } from 'react'
-import { ROOM_FALLBACK_IMAGE } from '@/lib/images'
+import { INLINE_IMAGE_FALLBACK, ROOM_FALLBACK_IMAGE } from '@/lib/images'
 import { cn } from '@/lib/utils'
 
 interface SmartImageProps
@@ -23,8 +23,13 @@ export function SmartImage({
 }: SmartImageProps) {
   const resolvedSrc = src || fallbackSrc
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
-  const [failedSrc, setFailedSrc] = useState<string | null>(null)
-  const currentSrc = failedSrc === resolvedSrc ? fallbackSrc : resolvedSrc
+  const [failedSources, setFailedSources] = useState<string[]>([])
+  const candidates = Array.from(
+    new Set([resolvedSrc, fallbackSrc, ROOM_FALLBACK_IMAGE, INLINE_IMAGE_FALLBACK])
+  )
+  const currentSrc =
+    candidates.find((candidate) => !failedSources.includes(candidate)) ??
+    INLINE_IMAGE_FALLBACK
   const loaded = loadedSrc === currentSrc
 
   return (
@@ -48,12 +53,10 @@ export function SmartImage({
         decoding="async"
         onLoad={() => setLoadedSrc(currentSrc)}
         onError={() => {
-          if (currentSrc !== fallbackSrc) {
-            setFailedSrc(resolvedSrc)
-            setLoadedSrc(null)
-          } else {
-            setLoadedSrc(currentSrc)
-          }
+          setFailedSources((current) =>
+            current.includes(currentSrc) ? current : [...current, currentSrc]
+          )
+          setLoadedSrc(null)
         }}
         className={cn(
           'block h-full w-full object-cover transition-opacity duration-500',

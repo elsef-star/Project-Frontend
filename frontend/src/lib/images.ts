@@ -16,3 +16,7 @@ export const HOTEL_IMAGES = {
 }
 
 export const ROOM_FALLBACK_IMAGE = unsplash('1611892440504-42a792e24d32', 1600)
+
+export const INLINE_IMAGE_FALLBACK = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="#0B132B"/><circle cx="640" cy="140" r="56" fill="#C5A059" opacity="0.45"/><path d="M0 470 L230 300 L420 430 L600 250 L800 420 V600 H0 Z" fill="#C5A059" opacity="0.28"/><path d="M0 520 L250 390 L470 510 L650 370 L800 490 V600 H0 Z" fill="#FAF9F6" opacity="0.12"/><text x="400" y="555" fill="#FAF9F6" font-family="Georgia,serif" font-size="38" text-anchor="middle" opacity="0.75">Caspian Horizon</text></svg>'
+)}`

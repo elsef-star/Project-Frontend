@@ -40,6 +40,7 @@ import {
   formatDate,
   getDefaultStay,
   isValidStay,
+  normalizeStay,
   toDateInputValue,
 } from '@/lib/format'
 import { EASE_LUXE } from '@/lib/motion'
@@ -92,12 +93,12 @@ const HIGHLIGHT_OPTIONS = [
 export function FloorMapPage() {
   const [searchParams] = useSearchParams()
   const defaults = getDefaultStay()
-  const [checkIn, setCheckIn] = useState(
-    searchParams.get('checkIn') ?? defaults.checkIn
-  )
-  const [checkOut, setCheckOut] = useState(
+  const initialStay = normalizeStay(
+    searchParams.get('checkIn') ?? defaults.checkIn,
     searchParams.get('checkOut') ?? defaults.checkOut
   )
+  const [checkIn, setCheckIn] = useState(initialStay.checkIn)
+  const [checkOut, setCheckOut] = useState(initialStay.checkOut)
   const [guests, setGuests] = useState(
     Math.max(1, Number(searchParams.get('guests')) || 2)
   )
@@ -142,12 +143,16 @@ export function FloorMapPage() {
   const ActiveFloorIcon = activeFloorConfig.icon
 
   const updateCheckIn = (value: string) => {
-    setCheckIn(value)
+    const next = normalizeStay(value, checkOut)
+    setCheckIn(next.checkIn)
+    setCheckOut(next.checkOut)
     setSheetOpen(false)
   }
 
   const updateCheckOut = (value: string) => {
-    setCheckOut(value)
+    const next = normalizeStay(checkIn, value)
+    setCheckIn(next.checkIn)
+    setCheckOut(next.checkOut)
     setSheetOpen(false)
   }
 

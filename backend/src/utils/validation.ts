@@ -46,6 +46,13 @@ export function calculateNights(checkIn: Date, checkOut: Date): number {
   return Math.ceil((checkOut.getTime() - checkIn.getTime()) / MS_PER_DAY);
 }
 
+export function toUtcDateKey(date: Date): string {
+  const year = date.getUTCFullYear();
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function roundCurrency(value: number): number {
   return Math.round(value * 100) / 100;
 }

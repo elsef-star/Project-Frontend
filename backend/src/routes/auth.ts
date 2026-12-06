@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { protect } from '../middleware/auth';
+import { authLimiter } from '../middleware/rateLimit';
 import { IUserPreferences, User, UserRole } from '../models/User';
 import { asyncHandler } from '../utils/asyncHandler';
 import { signToken } from '../utils/jwt';
@@ -36,6 +37,7 @@ function toPublicUser(user: PublicUserSource) {
 
 router.post(
   '/register',
+  authLimiter,
   asyncHandler(async (req, res) => {
     const name = toTrimmedString(req.body?.name);
     const email = toTrimmedString(req.body?.email).toLowerCase();
@@ -86,6 +88,7 @@ router.post(
 
 router.post(
   '/login',
+  authLimiter,
   asyncHandler(async (req, res) => {
     const email = toTrimmedString(req.body?.email).toLowerCase();
     const password = typeof req.body?.password === 'string' ? req.body.password : '';

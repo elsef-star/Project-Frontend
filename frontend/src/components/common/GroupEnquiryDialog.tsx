@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { OPEN_GROUP_ENQUIRY_EVENT } from '@/lib/enquiry'
-import { getDefaultStay } from '@/lib/format'
+import { getDefaultStay, normalizeStay, toDateInputValue } from '@/lib/format'
 
 type EnquiryType = 'Conference' | 'Wedding' | 'Long Stay 14+ nights'
 
@@ -54,6 +54,7 @@ export function GroupEnquiryDialog() {
   const [form, setForm] = useState<EnquiryForm>(EMPTY_FORM)
   const [submitting, setSubmitting] = useState(false)
   const [reference, setReference] = useState<string | null>(null)
+  const today = toDateInputValue(new Date())
 
   useEffect(() => {
     const handleOpen = () => {
@@ -73,7 +74,17 @@ export function GroupEnquiryDialog() {
     key: K,
     value: EnquiryForm[K]
   ) => {
-    setForm((current) => ({ ...current, [key]: value }))
+    setForm((current) => {
+      if (key === 'checkIn' || key === 'checkOut') {
+        const next = normalizeStay(
+          key === 'checkIn' ? value : current.checkIn,
+          key === 'checkOut' ? value : current.checkOut
+        )
+        return { ...current, checkIn: next.checkIn, checkOut: next.checkOut }
+      }
+
+      return { ...current, [key]: value }
+    })
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -218,6 +229,7 @@ export function GroupEnquiryDialog() {
                   <Input
                     id="enquiry-check-in"
                     type="date"
+                    min={today}
                     value={form.checkIn}
                     onChange={(event) =>
                       updateField('checkIn', event.target.value)

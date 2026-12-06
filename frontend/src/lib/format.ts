@@ -93,6 +93,21 @@ export function isValidStay(checkIn: string, checkOut: string): boolean {
   return Boolean(start && end && end.getTime() > start.getTime())
 }
 
+export function normalizeStay(
+  checkIn: string,
+  checkOut: string
+): { checkIn: string; checkOut: string } {
+  const today = toDateInputValue(new Date())
+  const nextCheckIn =
+    parseDateInput(checkIn) && checkIn >= today ? checkIn : today
+  const nextCheckOut =
+    parseDateInput(checkOut) && checkOut > nextCheckIn
+      ? checkOut
+      : toDateInputValue(addDays(parseDateInput(nextCheckIn) ?? new Date(), 1))
+
+  return { checkIn: nextCheckIn, checkOut: nextCheckOut }
+}
+
 export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
   return count === 1 ? singular : plural
 }

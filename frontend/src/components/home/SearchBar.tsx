@@ -14,6 +14,7 @@ import {
 import {
   getDefaultStay,
   isValidStay,
+  normalizeStay,
   toDateInputValue,
 } from '@/lib/format'
 import { Label } from '@/components/ui/label'
@@ -36,6 +37,18 @@ export function SearchBar() {
   const [guests, setGuests] = useState(2)
   const [roomType, setRoomType] = useState<RoomType | 'All'>('All')
   const today = toDateInputValue(new Date())
+
+  const updateCheckIn = (value: string) => {
+    const next = normalizeStay(value, checkOut)
+    setCheckIn(next.checkIn)
+    setCheckOut(next.checkOut)
+  }
+
+  const updateCheckOut = (value: string) => {
+    const next = normalizeStay(checkIn, value)
+    setCheckIn(next.checkIn)
+    setCheckOut(next.checkOut)
+  }
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -78,7 +91,7 @@ export function SearchBar() {
           type="date"
           min={today}
           value={checkIn}
-          onChange={(event) => setCheckIn(event.target.value)}
+          onChange={(event) => updateCheckIn(event.target.value)}
           className="h-11 w-full rounded-md border border-input bg-white/90 px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
         />
       </div>
@@ -93,7 +106,7 @@ export function SearchBar() {
           type="date"
           min={checkIn || today}
           value={checkOut}
-          onChange={(event) => setCheckOut(event.target.value)}
+          onChange={(event) => updateCheckOut(event.target.value)}
           className="h-11 w-full rounded-md border border-input bg-white/90 px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
         />
       </div>

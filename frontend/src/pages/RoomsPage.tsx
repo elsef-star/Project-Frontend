@@ -35,6 +35,7 @@ import {
   formatCurrency,
   formatDate,
   isValidStay,
+  normalizeStay,
   toDateInputValue,
 } from '@/lib/format'
 import { HOTEL_IMAGES } from '@/lib/images'
@@ -84,8 +85,13 @@ export function RoomsPage() {
   const [compareOpen, setCompareOpen] = useState(false)
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null)
   const [confirmationOpen, setConfirmationOpen] = useState(false)
-  const [stayCheckIn, setStayCheckIn] = useState(checkIn ?? '')
-  const [stayCheckOut, setStayCheckOut] = useState(checkOut ?? '')
+  const initialStay = normalizeStay(checkIn ?? '', checkOut ?? '')
+  const [stayCheckIn, setStayCheckIn] = useState(
+    checkIn || checkOut ? initialStay.checkIn : ''
+  )
+  const [stayCheckOut, setStayCheckOut] = useState(
+    checkIn || checkOut ? initialStay.checkOut : ''
+  )
 
   const hasDates = isValidStay(stayCheckIn, stayCheckOut)
   const { data: availability, isFetching: isAvailabilityFetching } =
@@ -221,7 +227,14 @@ export function RoomsPage() {
                         aria-label="Check-in date"
                         min={toDateInputValue(new Date())}
                         value={stayCheckIn}
-                        onChange={(event) => setStayCheckIn(event.target.value)}
+                        onChange={(event) => {
+                          const next = normalizeStay(
+                            event.target.value,
+                            stayCheckOut
+                          )
+                          setStayCheckIn(next.checkIn)
+                          setStayCheckOut(next.checkOut)
+                        }}
                         className="h-9 px-2 text-xs"
                       />
                       <Input
@@ -229,7 +242,14 @@ export function RoomsPage() {
                         aria-label="Check-out date"
                         min={stayCheckIn || toDateInputValue(new Date())}
                         value={stayCheckOut}
-                        onChange={(event) => setStayCheckOut(event.target.value)}
+                        onChange={(event) => {
+                          const next = normalizeStay(
+                            stayCheckIn,
+                            event.target.value
+                          )
+                          setStayCheckIn(next.checkIn)
+                          setStayCheckOut(next.checkOut)
+                        }}
                         className="h-9 px-2 text-xs"
                       />
                     </div>
