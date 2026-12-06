@@ -100,6 +100,28 @@ export interface CreateReviewInput {
   comment: string
 }
 
+export interface ContactMessage {
+  id: string
+  name: string
+  email: string
+  subject: string
+  message: string
+  isRead: boolean
+  createdAt: string
+}
+
+export interface ContactMessagesResponse {
+  messages: ContactMessage[]
+  unreadCount: number
+}
+
+export interface CreateContactMessageInput {
+  name: string
+  email: string
+  subject?: string
+  message: string
+}
+
 export interface UserBookingHistory {
   bookings: Booking[]
   bookingCount: number

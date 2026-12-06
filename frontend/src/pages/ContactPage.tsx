@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import {
   AtSign,
   Clock3,
+  Loader2,
   MapPin,
   Phone,
   Send,
@@ -14,6 +15,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useSeo } from '@/hooks/useSeo'
+import { getApiErrorMessage } from '@/lib/errors'
+import { useSubmitContactMessageMutation } from '@/store/api/contactApi'
 
 const CONTACT_DETAILS = [
   {
@@ -48,24 +51,37 @@ export function ContactPage() {
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [subject, setSubject] = useState('')
   const [message, setMessage] = useState('')
-  const [sending, setSending] = useState(false)
+  const [submitMessage, { isLoading: sending }] = useSubmitContactMessageMutation()
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    if (!name.trim() || !email.trim() || message.trim().length < 10) {
-      toast.error('Please complete all fields with a message of at least 10 characters.')
+    if (
+      name.trim().length < 2 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+      message.trim().length < 10
+    ) {
+      toast.error('Please enter your name, a valid email, and a message of at least 10 characters.')
       return
     }
 
-    setSending(true)
-    await new Promise((resolve) => window.setTimeout(resolve, 600))
-    setSending(false)
-    toast.success('Thank you — our concierge will be in touch shortly.')
-    setName('')
-    setEmail('')
-    setMessage('')
+    try {
+      await submitMessage({
+        name: name.trim(),
+        email: email.trim(),
+        subject: subject.trim(),
+        message: message.trim(),
+      }).unwrap()
+      toast.success('Thank you — your message has reached our concierge.')
+      setName('')
+      setEmail('')
+      setSubject('')
+      setMessage('')
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Unable to send your message. Please try again.'))
+    }
   }
 
   return (
@@ -142,6 +158,16 @@ export function ContactPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="contact-subject">Subject <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                  <Input
+                    id="contact-subject"
+                    value={subject}
+                    onChange={(event) => setSubject(event.target.value)}
+                    placeholder="How can we help?"
+                    maxLength={200}
+                  />
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="contact-message">Message</Label>
                   <Textarea
                     id="contact-message"
@@ -154,7 +180,11 @@ export function ContactPage() {
                 </div>
                 <Button type="submit" variant="gold" disabled={sending}>
                   {sending ? 'Sending…' : 'Send message'}
-                  {!sending ? <Send className="ml-2 h-4 w-4" /> : null}
+                  {sending ? (
+                    <Loader2 className="ml-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Send className="ml-2 h-4 w-4" />
+                  )}
                 </Button>
               </form>
             </CardContent>

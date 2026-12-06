@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { adminOnly, protect } from '../middleware/auth';
 import { Booking } from '../models/Booking';
+import { ContactMessage } from '../models/ContactMessage';
 import { Review } from '../models/Review';
 import { Room } from '../models/Room';
 import { User } from '../models/User';
@@ -16,6 +17,28 @@ interface PublicUserSource {
   role: string;
   isBlocked?: boolean;
   createdAt: Date;
+}
+
+interface ContactMessageSource {
+  _id: unknown;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  isRead: boolean;
+  createdAt: Date;
+}
+
+function toPublicContactMessage(message: ContactMessageSource) {
+  return {
+    id: String(message._id),
+    name: message.name,
+    email: message.email,
+    subject: message.subject,
+    message: message.message,
+    isRead: message.isRead,
+    createdAt: message.createdAt,
+  };
 }
 
 function toPublicUser(user: PublicUserSource) {
@@ -253,6 +276,75 @@ router.delete(
     await User.findByIdAndDelete(id);
 
     res.json({ message: 'User deleted successfully.' });
+  })
+);
+
+router.get(
+  '/messages',
+  protect,
+  adminOnly,
+  asyncHandler(async (_req, res) => {
+    const [messages, unreadCount] = await Promise.all([
+      ContactMessage.find().sort({ createdAt: -1 }).lean(),
+      ContactMessage.countDocuments({ isRead: false }),
+    ]);
+
+    res.json({
+      messages: messages.map(toPublicContactMessage),
+      unreadCount,
+    });
+  })
+);
+
+router.patch(
+  '/messages/:id/read',
+  protect,
+  adminOnly,
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      res.status(400).json({ message: 'Invalid message identifier.' });
+      return;
+    }
+
+    const message = await ContactMessage.findById(id);
+
+    if (!message) {
+      res.status(404).json({ message: 'Message not found.' });
+      return;
+    }
+
+    message.isRead =
+      typeof req.body?.isRead === 'boolean'
+        ? req.body.isRead
+        : !message.isRead;
+    await message.save();
+
+    res.json(toPublicContactMessage(message));
+  })
+);
+
+router.delete(
+  '/messages/:id',
+  protect,
+  adminOnly,
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      res.status(400).json({ message: 'Invalid message identifier.' });
+      return;
+    }
+
+    const message = await ContactMessage.findByIdAndDelete(id);
+
+    if (!message) {
+      res.status(404).json({ message: 'Message not found.' });
+      return;
+    }
+
+    res.json({ message: 'Message deleted successfully.' });
   })
 );
 

@@ -3,18 +3,21 @@ import {
   CalendarCheck,
   DoorOpen,
   LayoutDashboard,
+  Mail,
   ShieldCheck,
   Users,
 } from 'lucide-react'
 import { AdminBookings } from '@/components/admin/AdminBookings'
+import { AdminMessages } from '@/components/admin/AdminMessages'
 import { AdminOverview } from '@/components/admin/AdminOverview'
 import { AdminRooms } from '@/components/admin/AdminRooms'
 import { AdminUsers } from '@/components/admin/AdminUsers'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
+import { useGetAdminMessagesQuery } from '@/store/api/contactApi'
 import { useAppSelector } from '@/store/hooks'
 
-type AdminSection = 'overview' | 'bookings' | 'rooms' | 'users'
+type AdminSection = 'overview' | 'bookings' | 'rooms' | 'users' | 'messages'
 
 const NAV_ITEMS: Array<{
   id: AdminSection
@@ -25,11 +28,14 @@ const NAV_ITEMS: Array<{
   { id: 'bookings', label: 'Bookings', icon: CalendarCheck },
   { id: 'rooms', label: 'Rooms', icon: DoorOpen },
   { id: 'users', label: 'Users', icon: Users },
+  { id: 'messages', label: 'Messages', icon: Mail },
 ]
 
 export function AdminDashboardPage() {
   const user = useAppSelector((state) => state.auth.user)
   const [section, setSection] = useState<AdminSection>('overview')
+  const { data: messagesData } = useGetAdminMessagesQuery()
+  const unreadCount = messagesData?.unreadCount ?? 0
 
   return (
     <div className="min-h-screen bg-ivory">
@@ -85,6 +91,11 @@ export function AdminDashboardPage() {
                           }`}
                         />
                         {item.label}
+                        {item.id === 'messages' && unreadCount > 0 ? (
+                          <span className="ml-auto rounded-full bg-destructive px-1.5 py-0.5 text-[10px] font-bold leading-none text-destructive-foreground">
+                            {unreadCount}
+                          </span>
+                        ) : null}
                       </button>
                     )
                   })}
@@ -107,6 +118,7 @@ export function AdminDashboardPage() {
             {section === 'bookings' ? <AdminBookings /> : null}
             {section === 'rooms' ? <AdminRooms /> : null}
             {section === 'users' ? <AdminUsers /> : null}
+            {section === 'messages' ? <AdminMessages /> : null}
           </div>
         </div>
       </div>
