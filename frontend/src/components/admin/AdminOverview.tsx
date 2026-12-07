@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+﻿import { motion } from 'framer-motion'
 import {
   Bar,
   BarChart,
@@ -32,11 +32,8 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  formatCurrency,
-  formatDate,
-  formatDateRange,
-} from '@/lib/format'
+import { formatDate, formatDateRange } from '@/lib/format'
+import { useCurrency } from '@/hooks/useCurrency'
 import { EASE_LUXE } from '@/lib/motion'
 import { useGetAdminStatsQuery } from '@/store/api/adminApi'
 import type { Booking, BookingStatus, RoomType } from '@/types'
@@ -50,7 +47,7 @@ function roomTitle(booking: Booking): string {
     return 'Reserved room'
   }
 
-  return `${booking.room.title} · ${booking.room.roomNumber}`
+  return `${booking.room.title} Â· ${booking.room.roomNumber}`
 }
 
 const ROOM_COLORS: Record<RoomType, string> = {
@@ -81,7 +78,8 @@ interface Kpi {
 }
 
 export function AdminOverview() {
-  const { data: stats, isLoading, isError, refetch } = useGetAdminStatsQuery()
+  const { formatCurrency } = useCurrency()
+    const { data: stats, isLoading, isError, refetch } = useGetAdminStatsQuery()
 
   if (isLoading) {
     return (
@@ -422,7 +420,7 @@ export function AdminOverview() {
                       {roomTitle(booking)}
                     </p>
                     <p className="mt-1 text-[11px] text-muted-foreground">
-                      {formatDateRange(booking.checkIn, booking.checkOut)} ·{' '}
+                      {formatDateRange(booking.checkIn, booking.checkOut)} Â·{' '}
                       {booking.guests} {booking.guests === 1 ? 'guest' : 'guests'}
                     </p>
                   </div>
@@ -525,3 +523,7 @@ export function AdminOverview() {
     </div>
   )
 }
+
+
+
+

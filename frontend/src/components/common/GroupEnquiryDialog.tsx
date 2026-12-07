@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+﻿import { useEffect, useState, type FormEvent } from 'react'
 import { CheckCircle2, Loader2, Send } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { openDatePicker } from '@/lib/dateInput'
 import { OPEN_GROUP_ENQUIRY_EVENT } from '@/lib/enquiry'
 import { getDefaultStay, normalizeStay, toDateInputValue } from '@/lib/format'
 
@@ -234,6 +235,7 @@ export function GroupEnquiryDialog() {
                     onChange={(event) =>
                       updateField('checkIn', event.target.value)
                     }
+                    onClick={openDatePicker}
                   />
                 </div>
                 <div className="space-y-2">
@@ -241,11 +243,12 @@ export function GroupEnquiryDialog() {
                   <Input
                     id="enquiry-check-out"
                     type="date"
-                    min={form.checkIn}
+                    min={form.checkIn || today}
                     value={form.checkOut}
                     onChange={(event) =>
                       updateField('checkOut', event.target.value)
                     }
+                    onClick={openDatePicker}
                   />
                 </div>
                 <div className="space-y-2">
@@ -269,7 +272,7 @@ export function GroupEnquiryDialog() {
                   rows={3}
                   value={form.notes}
                   onChange={(event) => updateField('notes', event.target.value)}
-                  placeholder="Meeting space, dining, room block, accessibility requirements…"
+                  placeholder="Meeting space, dining, room block, accessibility requirementsâ€¦"
                 />
               </div>
 
@@ -286,7 +289,7 @@ export function GroupEnquiryDialog() {
                   {submitting ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Sending enquiry…
+                      Sending enquiryâ€¦
                     </>
                   ) : (
                     <>
@@ -303,3 +306,8 @@ export function GroupEnquiryDialog() {
     </Dialog>
   )
 }
+
+
+
+
+

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+﻿import { useState, type FormEvent } from 'react'
 import { BedDouble, CalendarDays, Search, Users } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
@@ -19,6 +19,7 @@ import {
 } from '@/lib/format'
 import { Label } from '@/components/ui/label'
 import { EASE_LUXE } from '@/lib/motion'
+import { openDatePicker } from '@/lib/dateInput'
 import type { RoomType } from '@/types'
 
 const ROOM_TYPES: Array<RoomType | 'All'> = [
@@ -93,6 +94,7 @@ export function SearchBar() {
           value={checkIn}
           onChange={(event) => updateCheckIn(event.target.value)}
           className="h-11 w-full rounded-md border border-input bg-white/90 px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+          onClick={openDatePicker}
         />
       </div>
 
@@ -108,6 +110,7 @@ export function SearchBar() {
           value={checkOut}
           onChange={(event) => updateCheckOut(event.target.value)}
           className="h-11 w-full rounded-md border border-input bg-white/90 px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+          onClick={openDatePicker}
         />
       </div>
 
@@ -158,3 +161,7 @@ export function SearchBar() {
     </motion.form>
   )
 }
+
+
+
+

@@ -24,12 +24,12 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getApiErrorMessage } from '@/lib/errors'
 import {
-  formatCurrencyDetailed,
   formatDate,
   formatDateRange,
 } from '@/lib/format'
 import { openBookingVoucher } from '@/lib/voucher'
 import { useAppSelector } from '@/store/hooks'
+import { useCurrency } from '@/hooks/useCurrency'
 import {
   useCancelBookingMutation,
   useGetMyBookingsQuery,
@@ -56,6 +56,7 @@ function extraLabels(booking: Booking) {
 }
 
 export function MyBookingsPage() {
+  const { formatCurrencyDetailed } = useCurrency()
   const { data: bookings, isLoading, isError, refetch } = useGetMyBookingsQuery()
   const { data: myReviews } = useGetMyReviewsQuery()
   const [cancelBooking, { isLoading: isCancelling }] = useCancelBookingMutation()

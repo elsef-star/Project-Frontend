@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+﻿import { useState, type FormEvent } from 'react'
 import {
   Eye,
   EyeOff,
@@ -43,10 +43,7 @@ import {
 } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
 import { getApiErrorMessage } from '@/lib/errors'
-import {
-  formatCurrency,
-  formatCurrencyDetailed,
-} from '@/lib/format'
+import { useCurrency } from '@/hooks/useCurrency'
 import {
   useCreateRoomMutation,
   useDeleteRoomMutation,
@@ -124,6 +121,7 @@ function splitList(value: string): string[] {
 }
 
 export function AdminRooms() {
+  const { formatCurrency, formatCurrencyDetailed } = useCurrency()
   const { data: rooms, isLoading, isError, refetch } = useGetAdminRoomsQuery()
   const [createRoom, { isLoading: isCreating }] = useCreateRoomMutation()
   const [updateRoom, { isLoading: isUpdating }] = useUpdateRoomMutation()
@@ -351,7 +349,7 @@ export function AdminRooms() {
                               {room.title}
                             </p>
                             <p className="text-xs text-muted-foreground">
-                              #{room.roomNumber} · {room.sizeSqm} m²
+                              #{room.roomNumber} Â· {room.sizeSqm} mÂ²
                             </p>
                           </div>
                         </div>
@@ -535,7 +533,7 @@ export function AdminRooms() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="room-size">Size (m²) *</Label>
+                <Label htmlFor="room-size">Size (mÂ²) *</Label>
                 <Input
                   id="room-size"
                   type="number"
@@ -570,7 +568,7 @@ export function AdminRooms() {
                     ) : (
                       <EyeOff className="mr-2 h-4 w-4" />
                     )}
-                    {form.isActive ? 'Active — visible to guests' : 'Inactive — hidden'}
+                    {form.isActive ? 'Active â€” visible to guests' : 'Inactive â€” hidden'}
                   </Button>
                   <Button
                     type="button"
@@ -608,7 +606,7 @@ export function AdminRooms() {
                     id="offer-title"
                     value={form.offerTitle}
                     onChange={(event) => updateField('offerTitle', event.target.value)}
-                    placeholder="Weekend Escape — breakfast for two"
+                    placeholder="Weekend Escape â€” breakfast for two"
                   />
                 </div>
                 <div className="space-y-2">
@@ -633,7 +631,7 @@ export function AdminRooms() {
                   onChange={(event) =>
                     updateField('offerDescription', event.target.value)
                   }
-                  placeholder="Two nights, daily breakfast, and 2 PM late checkout…"
+                  placeholder="Two nights, daily breakfast, and 2 PM late checkoutâ€¦"
                 />
               </div>
             </div>
@@ -645,7 +643,7 @@ export function AdminRooms() {
                 rows={4}
                 value={form.description}
                 onChange={(event) => updateField('description', event.target.value)}
-                placeholder="Describe the suite, its outlook, and signature details…"
+                placeholder="Describe the suite, its outlook, and signature detailsâ€¦"
               />
             </div>
 
@@ -701,7 +699,7 @@ export function AdminRooms() {
                 {saving ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving…
+                    Savingâ€¦
                   </>
                 ) : editing ? (
                   'Save changes'
@@ -754,3 +752,6 @@ export function AdminRooms() {
     </div>
   )
 }
+
+
+

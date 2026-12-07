@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   BedDouble,
@@ -20,7 +20,8 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { formatCurrency, getDefaultStay } from '@/lib/format'
+import { getDefaultStay } from '@/lib/format'
+import { useCurrency } from '@/hooks/useCurrency'
 import { ROOM_FALLBACK_IMAGE } from '@/lib/images'
 import { EASE_LUXE } from '@/lib/motion'
 import { getGalleryLabel, getRoomFacts } from '@/lib/roomFacts'
@@ -40,6 +41,7 @@ export function QuickViewDialog({
   onOpenChange,
   onBooked,
 }: QuickViewDialogProps) {
+  const { formatCurrency } = useCurrency()
   const defaults = getDefaultStay()
   const { data: bookedDates } = useGetBookedDatesQuery(room?._id ?? '', {
     skip: !room?._id,
@@ -118,7 +120,7 @@ export function QuickViewDialog({
                     >
                       <SmartImage
                         src={image}
-                        alt={`${room.title} — ${getGalleryLabel(room, index)}`}
+                        alt={`${room.title} â€” ${getGalleryLabel(room, index)}`}
                         containerClassName="aspect-[4/3] w-full"
                       />
                       <span className="absolute inset-x-1 bottom-1 truncate rounded bg-navy/75 px-1 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-ivory">
@@ -237,3 +239,6 @@ export function QuickViewDialog({
     </>
   )
 }
+
+
+

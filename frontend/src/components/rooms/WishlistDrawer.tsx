@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Heart, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SmartImage } from '@/components/common/SmartImage'
@@ -12,7 +12,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { formatCurrency } from '@/lib/format'
+import { useCurrency } from '@/hooks/useCurrency'
 import { OPEN_WISHLIST_EVENT } from '@/lib/wishlist'
 import { useGetRoomsQuery } from '@/store/api/roomsApi'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
@@ -27,6 +27,7 @@ interface WishlistDrawerProps {
 }
 
 export function WishlistDrawer({ variant = 'icon' }: WishlistDrawerProps) {
+  const { formatCurrency } = useCurrency()
   const dispatch = useAppDispatch()
   const ids = useAppSelector(selectWishlistIds)
   const [open, setOpen] = useState(false)
@@ -154,3 +155,6 @@ export function WishlistDrawer({ variant = 'icon' }: WishlistDrawerProps) {
     </Sheet>
   )
 }
+
+
+

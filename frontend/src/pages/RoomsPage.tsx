@@ -32,16 +32,17 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
-  formatCurrency,
   formatDate,
   isValidStay,
   normalizeStay,
   toDateInputValue,
 } from '@/lib/format'
+import { openDatePicker } from '@/lib/dateInput'
 import { HOTEL_IMAGES } from '@/lib/images'
 import { EASE_LUXE } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { useSeo } from '@/hooks/useSeo'
+import { useCurrency } from '@/hooks/useCurrency'
 import { useSlowRequest } from '@/hooks/useSlowRequest'
 import {
   useGetRoomAvailabilityQuery,
@@ -60,6 +61,7 @@ const roomTypes: Array<RoomType | 'All'> = [
 const MAX_PRICE = 1600
 
 export function RoomsPage() {
+  const { formatCurrency } = useCurrency()
   useSeo({
     title: 'Rooms & Suites',
     description:
@@ -227,6 +229,7 @@ export function RoomsPage() {
                         aria-label="Check-in date"
                         min={toDateInputValue(new Date())}
                         value={stayCheckIn}
+                        onClick={openDatePicker}
                         onChange={(event) => {
                           const next = normalizeStay(
                             event.target.value,
@@ -242,6 +245,7 @@ export function RoomsPage() {
                         aria-label="Check-out date"
                         min={stayCheckIn || toDateInputValue(new Date())}
                         value={stayCheckOut}
+                        onClick={openDatePicker}
                         onChange={(event) => {
                           const next = normalizeStay(
                             stayCheckIn,

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import {
   Check,
   Eye,
@@ -28,10 +28,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { getApiErrorMessage } from '@/lib/errors'
-import {
-  formatCurrency,
-  formatDateRange,
-} from '@/lib/format'
+import { formatDateRange } from '@/lib/format'
+import { useCurrency } from '@/hooks/useCurrency'
 import {
   useGetAllBookingsQuery,
   useUpdateBookingStatusMutation,
@@ -60,7 +58,8 @@ function roomLabel(booking: Booking) {
 }
 
 export function AdminBookings() {
-  const [filter, setFilter] = useState<StatusFilter>('all')
+  const { formatCurrency } = useCurrency()
+    const [filter, setFilter] = useState<StatusFilter>('all')
   const [query, setQuery] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
@@ -131,7 +130,7 @@ export function AdminBookings() {
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search guest, room, ID…"
+              placeholder="Search guest, room, IDâ€¦"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               className="pl-9 sm:w-64"
@@ -216,7 +215,7 @@ export function AdminBookings() {
                         <TableCell>
                           <p className="font-medium text-navy">{room.title}</p>
                           <p className="text-xs text-muted-foreground">
-                            {room.number ? `Room ${room.number}` : '—'} ·{' '}
+                            {room.number ? `Room ${room.number}` : 'â€”'} Â·{' '}
                             {booking.guests}{' '}
                             {booking.guests === 1 ? 'guest' : 'guests'}
                           </p>
@@ -275,7 +274,7 @@ export function AdminBookings() {
                                 Cancel
                               </Button>
                             ) : (
-                              <span className="text-xs text-muted-foreground">—</span>
+                              <span className="text-xs text-muted-foreground">â€”</span>
                             )}
                           </div>
                         </TableCell>
@@ -303,3 +302,7 @@ export function AdminBookings() {
     </div>
   )
 }
+
+
+
+

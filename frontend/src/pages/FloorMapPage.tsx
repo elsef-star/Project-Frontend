@@ -36,13 +36,14 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import {
-  formatCurrency,
   formatDate,
   getDefaultStay,
   isValidStay,
   normalizeStay,
   toDateInputValue,
 } from '@/lib/format'
+import { openDatePicker } from '@/lib/dateInput'
+import { useCurrency } from '@/hooks/useCurrency'
 import { EASE_LUXE } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import {
@@ -92,6 +93,7 @@ const HIGHLIGHT_OPTIONS = [
 
 export function FloorMapPage() {
   const [searchParams] = useSearchParams()
+  const { formatCurrency } = useCurrency()
   const defaults = getDefaultStay()
   const initialStay = normalizeStay(
     searchParams.get('checkIn') ?? defaults.checkIn,
@@ -221,6 +223,7 @@ export function FloorMapPage() {
                   type="date"
                   min={today}
                   value={checkIn}
+                  onClick={openDatePicker}
                   onChange={(event) => updateCheckIn(event.target.value)}
                   className="h-11 w-full rounded-md border border-input bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
                 />
@@ -235,6 +238,7 @@ export function FloorMapPage() {
                   type="date"
                   min={checkIn || today}
                   value={checkOut}
+                  onClick={openDatePicker}
                   onChange={(event) => updateCheckOut(event.target.value)}
                   className="h-11 w-full rounded-md border border-input bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
                 />

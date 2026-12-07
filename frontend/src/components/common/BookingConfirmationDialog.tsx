@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+﻿import { motion } from 'framer-motion'
 import { CalendarDays, Check, Copy, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -10,7 +10,8 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { formatCurrencyDetailed, formatDateRange } from '@/lib/format'
+import { formatDateRange } from '@/lib/format'
+import { useCurrency } from '@/hooks/useCurrency'
 import type { Booking } from '@/types'
 
 interface BookingConfirmationDialogProps {
@@ -24,13 +25,14 @@ export function BookingConfirmationDialog({
   open,
   onOpenChange,
 }: BookingConfirmationDialogProps) {
+  const { formatCurrencyDetailed } = useCurrency()
   const reference = booking
     ? `#CH-${booking._id.slice(-5).toUpperCase()}`
     : '#CH-PENDING'
 
   const roomTitle =
     booking && typeof booking.room !== 'string'
-      ? `${booking.room.title} · Room ${booking.room.roomNumber}`
+      ? `${booking.room.title} Â· Room ${booking.room.roomNumber}`
       : 'Caspian Horizon suite'
   const instantlyConfirmed =
     booking?.status === 'confirmed' && booking.paymentStatus === 'paid'
@@ -126,3 +128,6 @@ export function BookingConfirmationDialog({
     </Dialog>
   )
 }
+
+
+

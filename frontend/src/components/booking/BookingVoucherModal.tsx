@@ -1,4 +1,4 @@
-import { CalendarDays, CheckCircle2, Printer, Users } from 'lucide-react'
+﻿import { CalendarDays, CheckCircle2, Printer, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -7,7 +7,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { formatCurrencyDetailed, formatDateRange } from '@/lib/format'
+import { formatDateRange } from '@/lib/format'
+import { useCurrency } from '@/hooks/useCurrency'
 import { buildQrMatrix } from '@/lib/qr'
 import type { Booking } from '@/types'
 
@@ -55,6 +56,7 @@ export function BookingVoucherModal({
   booking,
   guestName,
 }: BookingVoucherModalProps) {
+  const { formatCurrencyDetailed } = useCurrency()
   if (!booking) {
     return null
   }
@@ -63,7 +65,7 @@ export function BookingVoucherModal({
   const reference = booking._id.slice(-8).toUpperCase()
   const paid = booking.paymentStatus === 'paid'
   const paymentLabel = paid
-    ? `PAID •••• ${booking.cardLast4 ?? '4242'}`
+    ? `PAID â€¢â€¢â€¢â€¢ ${booking.cardLast4 ?? '4242'}`
     : 'PAY AT HOTEL'
 
   return (
@@ -78,7 +80,7 @@ export function BookingVoucherModal({
                   CASPIAN HORIZON
                 </p>
                 <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.34em] text-ivory/55">
-                  Hotel &amp; Residences · Baku
+                  Hotel &amp; Residences Â· Baku
                 </p>
               </div>
               <div className="text-right">
@@ -136,7 +138,7 @@ export function BookingVoucherModal({
                       {room?.title ?? 'Caspian Horizon suite'}
                     </p>
                     <p className="text-xs text-navy/60">
-                      {room ? `Room ${room.roomNumber} · Floor ${room.floor}` : 'Room assigned on arrival'}
+                      {room ? `Room ${room.roomNumber} Â· Floor ${room.floor}` : 'Room assigned on arrival'}
                     </p>
                   </div>
                   <div>
@@ -176,7 +178,7 @@ export function BookingVoucherModal({
                   </div>
                   {booking.discountAmount && booking.discountAmount > 0 ? (
                     <p className="mt-2 text-xs font-semibold text-emerald-700">
-                      {booking.promoCode} applied · saved{' '}
+                      {booking.promoCode} applied Â· saved{' '}
                       {formatCurrencyDetailed(booking.discountAmount)}
                     </p>
                   ) : null}
@@ -193,7 +195,7 @@ export function BookingVoucherModal({
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-xs text-navy/60">
               <p>Caspian Horizon Promenade, Baku 1000, Azerbaijan</p>
-              <p>Check-in 14:00 · Check-out 12:00 · +994 12 555 01 20</p>
+              <p>Check-in 14:00 Â· Check-out 12:00 Â· +994 12 555 01 20</p>
             </div>
 
             <div className="no-print mt-6 flex justify-end gap-3">
@@ -211,3 +213,6 @@ export function BookingVoucherModal({
     </Dialog>
   )
 }
+
+
+

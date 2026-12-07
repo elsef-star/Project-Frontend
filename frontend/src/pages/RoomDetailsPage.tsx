@@ -26,11 +26,11 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
-  formatCurrency,
   formatDateRange,
   getDefaultStay,
 } from '@/lib/format'
 import { useSeo } from '@/hooks/useSeo'
+import { useCurrency } from '@/hooks/useCurrency'
 import { ROOM_FALLBACK_IMAGE } from '@/lib/images'
 import {
   EASE_LUXE,
@@ -48,6 +48,7 @@ import type { Booking } from '@/types'
 
 export function RoomDetailsPage() {
   const { id } = useParams<{ id: string }>()
+  const { formatCurrency } = useCurrency()
   const { data: room, isLoading, isError, refetch } = useGetRoomQuery(id ?? '', {
     skip: !id,
   })

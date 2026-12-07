@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import {
   Ban,
   CheckCircle2,
@@ -32,7 +32,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { getApiErrorMessage } from '@/lib/errors'
-import { formatCurrency, formatDateRange } from '@/lib/format'
+import { formatDateRange } from '@/lib/format'
+import { useCurrency } from '@/hooks/useCurrency'
 import {
   useDeleteUserMutation,
   useGetAllUsersQuery,
@@ -55,17 +56,18 @@ function bookingRoomLabel(booking: Booking): string {
     return 'Room details unavailable'
   }
 
-  return `${booking.room.roomNumber} · ${booking.room.title}`
+  return `${booking.room.roomNumber} Â· ${booking.room.title}`
 }
 
 function UserHistoryDialog({ user, onOpenChange }: { user: User; onOpenChange: (open: boolean) => void }) {
+  const { formatCurrency } = useCurrency()
   const { data, isLoading, isError, refetch } = useGetUserBookingsQuery(user.id)
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{user.name}’s stay history</DialogTitle>
+          <DialogTitle>{user.name}â€™s stay history</DialogTitle>
           <DialogDescription>
             All reservations associated with {user.email}.
           </DialogDescription>
@@ -205,7 +207,7 @@ export function AdminUsers() {
 
     try {
       await deleteUser(deleteTarget.id).unwrap()
-      toast.success(`${deleteTarget.name}’s account was deleted.`)
+      toast.success(`${deleteTarget.name}â€™s account was deleted.`)
       setDeleteTarget(null)
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Unable to delete this account.'))
@@ -347,7 +349,7 @@ export function AdminUsers() {
                               size="icon"
                               disabled={busy}
                               onClick={() => setHistoryUser(user)}
-                              aria-label={`View ${user.name}’s booking history`}
+                              aria-label={`View ${user.name}â€™s booking history`}
                               title="View history"
                             >
                               <History className="h-4 w-4" />
@@ -425,7 +427,7 @@ export function AdminUsers() {
           }
         }}
         title="Delete this account?"
-        description={`This permanently removes ${deleteTarget?.name ?? 'this guest’s'} account and their bookings. This action cannot be undone.`}
+        description={`This permanently removes ${deleteTarget?.name ?? 'this guestâ€™s'} account and their bookings. This action cannot be undone.`}
         confirmLabel="Delete account"
         loading={isDeleting || Boolean(busyId && deleteTarget && busyId === deleteTarget.id)}
         onConfirm={handleDelete}
@@ -433,3 +435,11 @@ export function AdminUsers() {
     </div>
   )
 }
+
+
+
+
+
+
+
+

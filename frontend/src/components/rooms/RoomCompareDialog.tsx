@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+﻿import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Check, Sparkles, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SmartImage } from '@/components/common/SmartImage'
@@ -10,7 +10,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { formatCurrency } from '@/lib/format'
+import { useCurrency } from '@/hooks/useCurrency'
 import { EASE_LUXE } from '@/lib/motion'
 import type { Room } from '@/types'
 
@@ -21,17 +21,6 @@ interface RoomCompareDialogProps {
   onRemove?: (roomId: string) => void
 }
 
-const ROWS: Array<{
-  label: string
-  render: (room: Room) => string
-}> = [
-  { label: 'Rate per night', render: (room) => formatCurrency(room.pricePerNight) },
-  { label: 'Size', render: (room) => `${room.sizeSqm} m²` },
-  { label: 'Floor', render: (room) => `Floor ${room.floor}` },
-  { label: 'Capacity', render: (room) => `Up to ${room.capacity} guests` },
-  { label: 'Room type', render: (room) => room.type },
-  { label: 'Room number', render: (room) => `#${room.roomNumber}` },
-]
 
 export function RoomCompareDialog({
   rooms,
@@ -39,6 +28,15 @@ export function RoomCompareDialog({
   onOpenChange,
   onRemove,
 }: RoomCompareDialogProps) {
+  const { formatCurrency } = useCurrency()
+  const rows = [
+    { label: 'Rate per night', render: (room: Room) => formatCurrency(room.pricePerNight) },
+    { label: 'Size', render: (room: Room) => `${room.sizeSqm} m²` },
+    { label: 'Floor', render: (room: Room) => `Floor ${room.floor}` },
+    { label: 'Capacity', render: (room: Room) => `Up to ${room.capacity} guests` },
+    { label: 'Room type', render: (room: Room) => room.type },
+    { label: 'Room number', render: (room: Room) => `#${room.roomNumber}` },
+  ]
   if (rooms.length === 0) {
     return null
   }
@@ -111,7 +109,7 @@ export function RoomCompareDialog({
               ))}
             </AnimatePresence>
 
-            {ROWS.map((row) => (
+            {rows.map((row) => (
               <div key={row.label} className="contents">
                 <div className="flex items-center border-t border-border py-3 text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
                   {row.label}
@@ -159,3 +157,5 @@ export function RoomCompareDialog({
     </Dialog>
   )
 }
+
+

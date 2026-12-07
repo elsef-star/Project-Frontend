@@ -30,12 +30,11 @@ import { Textarea } from '@/components/ui/textarea'
 import { stayConflicts } from '@/lib/dateAvailability'
 import { getApiErrorMessage, getApiErrorStatus } from '@/lib/errors'
 import {
-  formatCurrency,
-  formatCurrencyDetailed,
   formatDate,
   isValidStay,
   nightsBetween,
 } from '@/lib/format'
+import { useCurrency } from '@/hooks/useCurrency'
 import {
   detectCardBrand,
   formatCardNumber,
@@ -116,6 +115,7 @@ export function BookingForm({
   bookedDates = [],
   onBooked,
 }: BookingFormProps) {
+  const { formatCurrency, formatCurrencyDetailed } = useCurrency()
   const token = useAppSelector((state) => state.auth.token)
   const user = useAppSelector((state) => state.auth.user)
   const navigate = useNavigate()
@@ -538,13 +538,22 @@ export function BookingForm({
               <Label htmlFor="booking-card-expiry">Expiry</Label>
               <Input
                 id="booking-card-expiry"
-                value={expiry}
-                onChange={(event) => setExpiry(formatExpiry(event.target.value))}
+                type="month"
+                min={new Date().toISOString().slice(0, 7)}
+                value={expiry.length === 5 ? `20${expiry.slice(3, 5)}-${expiry.slice(0, 2)}` : ''}
+                onChange={(event) => {
+                  const [y, m] = event.target.value.split('-')
+                  if (y && m) setExpiry(`${m}/${y.slice(-2)}`)
+                }}
+                onClick={(e) => {
+                  try {
+                    ;(e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.()
+                  } catch {
+                    // ignore
+                  }
+                }}
                 onFocus={() => setCardFieldFocus('front')}
-                placeholder="MM/YY"
-                inputMode="numeric"
                 autoComplete="cc-exp"
-                maxLength={5}
               />
             </div>
             <div className="space-y-2">

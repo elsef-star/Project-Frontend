@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Anchor,
@@ -16,7 +16,7 @@ import {
   Waves,
 } from 'lucide-react'
 import { SmartImage } from '@/components/common/SmartImage'
-import { formatCurrency } from '@/lib/format'
+import { useCurrency } from '@/hooks/useCurrency'
 import { EASE_LUXE } from '@/lib/motion'
 import { getRoomFacts } from '@/lib/roomFacts'
 import { cn } from '@/lib/utils'
@@ -119,6 +119,7 @@ function SuiteCard({
   onSelect,
   onHover,
 }: SuiteCardProps) {
+  const { formatCurrency } = useCurrency()
   const Icon = ROOM_ICON[room.type]
   const available = room.isAvailable
   const balconyFacesSea = wing === 'north' || isSeaView(room)
@@ -223,6 +224,7 @@ function MobileSuiteCard({
   selected: boolean
   onSelect: (room: RoomWithAvailability) => void
 }) {
+  const { formatCurrency } = useCurrency()
   const Icon = ROOM_ICON[room.type]
 
   return (
@@ -282,7 +284,7 @@ function MobileSuiteCard({
             room.isAvailable ? 'text-emerald-300' : 'text-rose-300'
           )}
         >
-          {room.isAvailable ? 'Available · tap to reserve' : 'Reserved'}
+          {room.isAvailable ? 'Available Â· tap to reserve' : 'Reserved'}
         </p>
       </div>
     </motion.button>
@@ -290,6 +292,7 @@ function MobileSuiteCard({
 }
 
 function RichHoverPreview({ room }: { room: RoomWithAvailability | null }) {
+  const { formatCurrency } = useCurrency()
   const facts = room ? getRoomFacts(room) : null
 
   return (
@@ -316,7 +319,7 @@ function RichHoverPreview({ room }: { room: RoomWithAvailability | null }) {
                   {room.title}
                 </p>
                 <span className="rounded-full bg-champagne/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#8a6a2f]">
-                  {room.type} · Room {room.roomNumber}
+                  {room.type} Â· Room {room.roomNumber}
                 </span>
                 <p className="font-serif text-lg font-semibold text-navy">
                   {formatCurrency(room.pricePerNight)}
@@ -444,10 +447,10 @@ export function ArchitecturalFloorPlan({
                   <Waves className="h-5 w-5 text-sky-100" />
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-[0.32em] text-white">
-                      Caspian Seafront — Panoramic Sea View
+                      Caspian Seafront â€” Panoramic Sea View
                     </p>
                     <p className="mt-1 text-[9px] uppercase tracking-[0.2em] text-sky-100/70">
-                      Shimmering water · Private marina · Golden hour reflections
+                      Shimmering water Â· Private marina Â· Golden hour reflections
                     </p>
                   </div>
                 </div>
@@ -515,7 +518,7 @@ export function ArchitecturalFloorPlan({
                       Panoramic Elevators &amp; Atrium
                     </p>
                     <p className="text-[8px] text-muted-foreground">
-                      Glass lift · live movement
+                      Glass lift Â· live movement
                     </p>
                   </div>
                   <motion.span
@@ -546,7 +549,7 @@ export function ArchitecturalFloorPlan({
                       {isTopFloor ? 'Rooftop Infinity Terrace' : 'Sky Lounge / Terrace'}
                     </p>
                     <p className="text-[8px] text-muted-foreground">
-                      {isTopFloor ? 'Floor 3 · sea level edge' : 'East end'}
+                      {isTopFloor ? 'Floor 3 Â· sea level edge' : 'East end'}
                     </p>
                   </div>
                 </div>
@@ -574,7 +577,7 @@ export function ArchitecturalFloorPlan({
                   Baku Boulevard &amp; Courtyard View
                 </p>
                 <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#4b3a1f]/70">
-                  Warm garden promenade · Floor {floor}
+                  Warm garden promenade Â· Floor {floor}
                 </p>
               </div>
             </div>
@@ -603,3 +606,12 @@ export function ArchitecturalFloorPlan({
     </div>
   )
 }
+
+
+
+
+
+
+
+
+

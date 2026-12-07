@@ -1,4 +1,4 @@
-import {
+﻿import {
   CalendarDays,
   Check,
   Coffee,
@@ -19,7 +19,8 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { formatCurrencyDetailed, formatDateRange } from '@/lib/format'
+import { formatDateRange } from '@/lib/format'
+import { useCurrency } from '@/hooks/useCurrency'
 import type { Booking, BookingStatus } from '@/types'
 
 interface AdminBookingDetailsDialogProps {
@@ -37,6 +38,7 @@ export function AdminBookingDetailsDialog({
   busy = false,
   onStatusChange,
 }: AdminBookingDetailsDialogProps) {
+  const { formatCurrencyDetailed } = useCurrency()
   if (!booking) {
     return null
   }
@@ -90,7 +92,7 @@ export function AdminBookingDetailsDialog({
                 </DialogTitle>
                 <DialogDescription className="text-ivory/65">
                   {room
-                    ? `Room ${room.number} · Floor ${room.floor} · ${room.type}`
+                    ? `Room ${room.number} Â· Floor ${room.floor} Â· ${room.type}`
                     : 'Room details are no longer available.'}
                 </DialogDescription>
               </div>
@@ -218,3 +220,5 @@ export function AdminBookingDetailsDialog({
     </Dialog>
   )
 }
+
+

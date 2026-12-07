@@ -1,4 +1,4 @@
-import {
+﻿import {
   ArrowLeftRight,
   ArrowUpRight,
   BadgeCheck,
@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { SmartImage } from '@/components/common/SmartImage'
 import { WishlistButton } from '@/components/rooms/WishlistButton'
-import { formatCurrency } from '@/lib/format'
+import { useCurrency } from '@/hooks/useCurrency'
 import { getRoomFacts, ROOM_PERKS } from '@/lib/roomFacts'
 import { cn } from '@/lib/utils'
 import type { Room } from '@/types'
@@ -36,6 +36,7 @@ export function RoomCard({
   isComparing = false,
   compareDisabled = false,
 }: RoomCardProps) {
+  const { formatCurrency } = useCurrency()
   const facts = getRoomFacts(room)
 
   return (
@@ -94,7 +95,7 @@ export function RoomCard({
           <div className="absolute bottom-4 left-4 flex items-center gap-3 text-xs font-semibold text-white">
             <span className="flex items-center gap-1.5">
               <Maximize className="h-3.5 w-3.5" />
-              {room.sizeSqm} m²
+              {room.sizeSqm} mÂ²
             </span>
             <span className="flex items-center gap-1.5">
               <Users className="h-3.5 w-3.5" />
@@ -228,3 +229,4 @@ export function RoomCard({
     </motion.div>
   )
 }
+
