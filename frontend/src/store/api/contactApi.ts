@@ -43,6 +43,8 @@ export const contactApi = baseApi.injectEndpoints({
       transformResponse: (response: SupportThreadsResponse | null | undefined) => ({
         threads: Array.isArray(response?.threads) ? response.threads : [],
         openCount: typeof response?.openCount === 'number' ? response.openCount : 0,
+        unreadCount:
+          typeof response?.unreadCount === 'number' ? response.unreadCount : 0,
       }),
       providesTags: ['Support'],
     }),
@@ -51,6 +53,14 @@ export const contactApi = baseApi.injectEndpoints({
         url: `/admin/support/${id}/reply`,
         method: 'POST',
         body: { message },
+      }),
+      invalidatesTags: ['Support', 'Messages'],
+    }),
+    markSupportThreadRead: builder.mutation<SupportThread, { id: string; read: boolean }>({
+      query: ({ id, read }) => ({
+        url: `/admin/support/${id}/read`,
+        method: 'PATCH',
+        body: { read },
       }),
       invalidatesTags: ['Support', 'Messages'],
     }),
@@ -95,6 +105,7 @@ export const {
   useSendSupportMessageMutation,
   useGetAdminSupportThreadsQuery,
   useReplyToSupportThreadMutation,
+  useMarkSupportThreadReadMutation,
   useCloseSupportThreadMutation,
   useGetAdminMessagesQuery,
   useMarkMessageReadMutation,

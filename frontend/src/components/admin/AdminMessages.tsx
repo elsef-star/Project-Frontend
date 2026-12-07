@@ -1,5 +1,12 @@
-﻿import { useMemo, useState } from 'react'
-import { Loader2, RefreshCcw, Send, XCircle } from 'lucide-react'
+﻿import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Loader2,
+  Mail,
+  MailOpen,
+  RefreshCcw,
+  Send,
+  XCircle,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,6 +17,7 @@ import { formatDate } from '@/lib/format'
 import {
   useCloseSupportThreadMutation,
   useGetAdminSupportThreadsQuery,
+  useMarkSupportThreadReadMutation,
   useReplyToSupportThreadMutation,
 } from '@/store/api/contactApi'
 import type { SupportThread } from '@/types'
@@ -35,13 +43,65 @@ export function AdminMessages() {
     { pollingInterval: 8000, refetchOnFocus: true }
   )
   const [replyToThread, { isLoading: replying }] = useReplyToSupportThreadMutation()
+  const [markRead, { isLoading: marking }] = useMarkSupportThreadReadMutation()
   const [closeThread, { isLoading: closing }] = useCloseSupportThreadMutation()
 
   const threads = data?.threads ?? []
   const openCount = data?.openCount ?? 0
+  const unreadCount = data?.unreadCount ?? 0
   const [activeId, setActiveId] = useState<string | null>(null)
   const [drafts, setDrafts] = useState<Record<string, string>>({})
-  const active = useMemo(() => threads.find((t) => t.id === activeId) ?? threads[0] ?? null, [threads, activeId])
+  const autoMarkedRef = useRef<Set<string>>(new Set())
+  const manuallyUnreadRef = useRef<Set<string>>(new Set())
+  const active = useMemo(
+    () => threads.find((t) => t.id === activeId) ?? threads[0] ?? null,
+    [threads, activeId]
+  )
+
+  const autoMarkRead = async (thread: SupportThread | null) => {
+    if (
+      !thread?.adminUnread ||
+      autoMarkedRef.current.has(thread.id) ||
+      manuallyUnreadRef.current.has(thread.id)
+    ) {
+      return
+    }
+
+    autoMarkedRef.current.add(thread.id)
+
+    try {
+      await markRead({ id: thread.id, read: true }).unwrap()
+    } catch (error) {
+      autoMarkedRef.current.delete(thread.id)
+      toast.error(getApiErrorMessage(error, 'Unable to mark this chat as read.'))
+    }
+  }
+
+  useEffect(() => {
+    if (active) {
+      void autoMarkRead(active)
+    }
+    // Only react to the currently opened thread and its unread state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active?.id, active?.adminUnread])
+
+  const handleToggleRead = async (thread: SupportThread) => {
+    const read = !thread.adminUnread
+
+    try {
+      await markRead({ id: thread.id, read }).unwrap()
+      if (read) {
+        autoMarkedRef.current.add(thread.id)
+        manuallyUnreadRef.current.delete(thread.id)
+      } else {
+        autoMarkedRef.current.delete(thread.id)
+        manuallyUnreadRef.current.add(thread.id)
+      }
+      toast.success(read ? 'Marked as read.' : 'Marked as unread.')
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Unable to update read status.'))
+    }
+  }
 
   const handleReply = async (thread: SupportThread) => {
     const text = (drafts[thread.id] ?? '').trim()
@@ -57,7 +117,10 @@ export function AdminMessages() {
 
   const handleClose = async (thread: SupportThread) => {
     try {
-      await closeThread({ id: thread.id, status: thread.status === 'closed' ? 'open' : 'closed' }).unwrap()
+      await closeThread({
+        id: thread.id,
+        status: thread.status === 'closed' ? 'open' : 'closed',
+      }).unwrap()
       toast.success(thread.status === 'closed' ? 'Chat reopened.' : 'Chat closed.')
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Unable to update chat status.'))
@@ -69,7 +132,9 @@ export function AdminMessages() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-serif text-2xl font-semibold text-navy">Support inbox</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{threads.length} thread{threads.length === 1 ? '' : 's'} shown · {openCount} open</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {threads.length} thread{threads.length === 1 ? '' : 's'} shown · {openCount} open · {unreadCount} unread
+          </p>
         </div>
         <Button type="button" variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
           <RefreshCcw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
@@ -81,7 +146,12 @@ export function AdminMessages() {
         {FILTERS.map((f) => (
           <Button key={f} type="button" size="sm" variant={filter === f ? 'gold' : 'outline'} onClick={() => setFilter(f)} className="capitalize">
             {f}
-            {f === 'open' && openCount > 0 ? <Badge variant="destructive" className="ml-2 px-1.5 py-0">{openCount}</Badge> : null}
+            {f === 'all' && unreadCount > 0 ? (
+              <Badge variant="destructive" className="ml-2 px-1.5 py-0">{unreadCount}</Badge>
+            ) : null}
+            {f === 'open' && openCount > 0 ? (
+              <Badge variant="secondary" className="ml-2 px-1.5 py-0">{openCount}</Badge>
+            ) : null}
           </Button>
         ))}
       </div>
@@ -99,11 +169,26 @@ export function AdminMessages() {
                   <button
                     key={thread.id}
                     type="button"
-                    onClick={() => setActiveId(thread.id)}
-                    className={`w-full rounded-lg p-3 text-left transition-colors ${selected ? 'bg-navy text-ivory' : 'hover:bg-secondary/60'}`}
+                    onClick={() => {
+                      manuallyUnreadRef.current.delete(thread.id)
+                      setActiveId(thread.id)
+                      void autoMarkRead(thread)
+                    }}
+                    className={`w-full rounded-lg p-3 text-left transition-colors ${
+                      selected
+                        ? 'bg-navy text-ivory'
+                        : thread.adminUnread
+                          ? 'bg-champagne/15 hover:bg-champagne/25'
+                          : 'hover:bg-secondary/60'
+                    }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className={`truncate text-sm font-semibold ${selected ? 'text-ivory' : 'text-navy'}`}>{thread.userName}</p>
+                      <p className={`truncate text-sm ${selected ? 'text-ivory' : 'text-navy'} ${thread.adminUnread ? 'font-bold' : 'font-semibold'}`}>
+                        {thread.adminUnread ? (
+                          <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-destructive align-middle" />
+                        ) : null}
+                        {thread.userName}
+                      </p>
                       <Badge variant={selected ? 'outline' : statusVariant(thread.status)} className={selected ? 'border-white/30 text-ivory' : ''}>
                         {thread.status}
                       </Badge>
@@ -130,13 +215,30 @@ export function AdminMessages() {
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-serif text-xl font-semibold text-navy">{active.subject}</h3>
                       <Badge variant={statusVariant(active.status)}>{statusLabel(active.status)}</Badge>
+                      {active.adminUnread ? <Badge variant="destructive">Unread</Badge> : null}
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">{active.userName} · {active.userEmail} · started {formatDate(active.createdAt)}</p>
                   </div>
-                  <Button type="button" variant="outline" size="sm" onClick={() => handleClose(active)} disabled={closing}>
-                    <XCircle className="mr-2 h-4 w-4" />
-                    {active.status === 'closed' ? 'Reopen chat' : 'Close chat'}
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleToggleRead(active)}
+                      disabled={marking}
+                    >
+                      {active.adminUnread ? (
+                        <MailOpen className="mr-2 h-4 w-4" />
+                      ) : (
+                        <Mail className="mr-2 h-4 w-4" />
+                      )}
+                      {active.adminUnread ? 'Mark as Read' : 'Mark as Unread'}
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={() => handleClose(active)} disabled={closing}>
+                      <XCircle className="mr-2 h-4 w-4" />
+                      {active.status === 'closed' ? 'Reopen chat' : 'Close chat'}
+                    </Button>
+                  </div>
                 </div>
 
                 <div className="flex-1 space-y-3 overflow-y-auto bg-ivory/40 p-4">

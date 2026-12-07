@@ -4,6 +4,7 @@ import { Document, Schema, model } from 'mongoose';
 export type UserRole = 'user' | 'admin';
 
 export interface IUserPreferences {
+  bedType: string;
   floorPreference: string;
   pillowType: string;
   dietaryNotes: string;
@@ -16,7 +17,9 @@ export interface IUser extends Document {
   password: string;
   role: UserRole;
   isBlocked: boolean;
+  avatar?: string;
   phone?: string;
+  nationality?: string;
   preferences?: IUserPreferences;
   createdAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -24,9 +27,22 @@ export interface IUser extends Document {
 
 const preferencesSchema = new Schema<IUserPreferences>(
   {
+    bedType: {
+      type: String,
+      enum: ['Any', 'King', 'Twin', 'Suite'],
+      default: 'Any',
+    },
     floorPreference: {
       type: String,
-      enum: ['Any', '1st', '2nd', '3rd'],
+      enum: [
+        'Any',
+        '1st',
+        '2nd',
+        '3rd',
+        'High Floor',
+        'Sea View',
+        'Quiet Wing',
+      ],
       default: 'Any',
     },
     pillowType: {
@@ -78,14 +94,26 @@ const userSchema = new Schema<IUser>({
     type: Boolean,
     default: false,
   },
+  avatar: {
+    type: String,
+    default: '',
+    trim: true,
+  },
   phone: {
     type: String,
     trim: true,
     maxlength: [30, 'Phone number cannot exceed 30 characters'],
   },
+  nationality: {
+    type: String,
+    trim: true,
+    default: '',
+    maxlength: [80, 'Nationality cannot exceed 80 characters'],
+  },
   preferences: {
     type: preferencesSchema,
     default: () => ({
+      bedType: 'Any',
       floorPreference: 'Any',
       pillowType: 'Memory Foam',
       dietaryNotes: '',

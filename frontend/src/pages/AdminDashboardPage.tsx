@@ -14,7 +14,7 @@ import { AdminRooms } from '@/components/admin/AdminRooms'
 import { AdminUsers } from '@/components/admin/AdminUsers'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
-import { useGetAdminMessagesQuery } from '@/store/api/contactApi'
+import { useGetAdminSupportThreadsQuery } from '@/store/api/contactApi'
 import { useAppSelector } from '@/store/hooks'
 
 type AdminSection = 'overview' | 'bookings' | 'rooms' | 'users' | 'messages'
@@ -34,8 +34,8 @@ const NAV_ITEMS: Array<{
 export function AdminDashboardPage() {
   const user = useAppSelector((state) => state.auth.user)
   const [section, setSection] = useState<AdminSection>('overview')
-  const { data: messagesData } = useGetAdminMessagesQuery()
-  const unreadCount = messagesData?.unreadCount ?? 0
+  const { data: supportData } = useGetAdminSupportThreadsQuery()
+  const unreadCount = supportData?.unreadCount ?? 0
 
   return (
     <div className="min-h-screen bg-ivory">

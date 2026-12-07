@@ -6,8 +6,19 @@ export type BookingStatus = 'pending' | 'confirmed' | 'cancelled'
 export type PaymentMethod = 'card' | 'pay_at_hotel'
 export type PaymentStatus = 'paid' | 'unpaid'
 
+export type BedType = 'Any' | 'King' | 'Twin' | 'Suite'
+export type FloorPreference =
+  | 'Any'
+  | '1st'
+  | '2nd'
+  | '3rd'
+  | 'High Floor'
+  | 'Sea View'
+  | 'Quiet Wing'
+
 export interface UserPreferences {
-  floorPreference: 'Any' | '1st' | '2nd' | '3rd'
+  bedType: BedType
+  floorPreference: FloorPreference
   pillowType: 'Memory Foam' | 'Feather' | 'Hypoallergenic'
   dietaryNotes: string
   emailNotifications: boolean
@@ -19,7 +30,9 @@ export interface User {
   email: string
   role: UserRole
   isBlocked?: boolean
+  avatar?: string
   phone?: string
+  nationality?: string
   preferences?: UserPreferences
   createdAt: string
 }
@@ -117,6 +130,7 @@ export interface SupportThread {
   userEmail: string
   subject: string
   status: SupportStatus
+  adminUnread: boolean
   messages: SupportChatMessage[]
   lastMessageAt: string
   createdAt: string
@@ -126,6 +140,7 @@ export interface SupportThread {
 export interface SupportThreadsResponse {
   threads: SupportThread[]
   openCount: number
+  unreadCount: number
 }
 
 export interface CreateSupportThreadInput {
@@ -243,9 +258,16 @@ export interface CreateBookingInput {
 export interface UpdateProfileInput {
   name?: string
   phone?: string
+  nationality?: string
+  avatar?: string
   preferences?: Partial<UserPreferences>
   currentPassword?: string
   newPassword?: string
+}
+
+export interface ChangePasswordInput {
+  currentPassword: string
+  newPassword: string
 }
 
 export interface LoginInput {

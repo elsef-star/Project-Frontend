@@ -273,14 +273,16 @@ router.get(
       filter.status = status;
     }
 
-    const [threads, openCount] = await Promise.all([
+    const [threads, openCount, unreadCount] = await Promise.all([
       SupportThread.find(filter).sort({ updatedAt: -1, createdAt: -1 }).lean(),
       SupportThread.countDocuments({ status: 'open' }),
+      SupportThread.countDocuments({ adminUnread: true }),
     ]);
 
     res.json({
       threads: threads.map((thread) => toPublicSupportThread(thread as any)),
       openCount,
+      unreadCount,
     });
   })
 );
@@ -320,6 +322,39 @@ router.post(
     });
     thread.status = 'replied';
     thread.isRead = true;
+    thread.adminUnread = false;
+    await thread.save();
+
+    res.json(toPublicSupportThread(thread));
+  })
+);
+
+router.patch(
+  '/support/:id/read',
+  protect,
+  adminOnly,
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      res.status(400).json({ message: 'Invalid thread identifier.' });
+      return;
+    }
+
+    const thread = await SupportThread.findById(id);
+
+    if (!thread) {
+      res.status(404).json({ message: 'Support thread not found.' });
+      return;
+    }
+
+    const read =
+      typeof req.body?.read === 'boolean' ? req.body.read : !thread.adminUnread;
+
+    thread.adminUnread = !read;
+    if (read) {
+      thread.isRead = true;
+    }
     await thread.save();
 
     res.json(toPublicSupportThread(thread));
@@ -368,7 +403,7 @@ router.get(
   asyncHandler(async (_req, res) => {
     const [threads, unreadCount] = await Promise.all([
       SupportThread.find().sort({ updatedAt: -1, createdAt: -1 }).lean(),
-      SupportThread.countDocuments({ status: 'open' }),
+      SupportThread.countDocuments({ adminUnread: true }),
     ]);
 
     // Legacy shape mapped to "message" style for old admin UI; new UI uses /support
@@ -410,9 +445,7 @@ router.patch(
     }
 
     thread.isRead = typeof req.body?.isRead === 'boolean' ? req.body.isRead : !thread.isRead;
-    if (thread.isRead && thread.status === 'open') {
-      // leave status alone; isRead is legacy
-    }
+    thread.adminUnread = !thread.isRead;
     await thread.save();
 
     const first = thread.messages[0];

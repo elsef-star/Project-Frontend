@@ -14,13 +14,55 @@ interface PublicUserSource {
   email: string;
   role: UserRole;
   isBlocked?: boolean;
+  avatar?: string;
   phone?: string;
+  nationality?: string;
   preferences?: IUserPreferences;
   createdAt: Date;
 }
 
-const FLOOR_PREFERENCES = ['Any', '1st', '2nd', '3rd'];
+const BED_TYPES = ['Any', 'King', 'Twin', 'Suite'];
+const FLOOR_PREFERENCES = [
+  'Any',
+  '1st',
+  '2nd',
+  '3rd',
+  'High Floor',
+  'Sea View',
+  'Quiet Wing',
+];
 const PILLOW_PREFERENCES = ['Memory Foam', 'Feather', 'Hypoallergenic'];
+const MAX_AVATAR_BYTES = 300 * 1024;
+const DATA_IMAGE_PATTERN = /^data:image\/(jpeg|jpg|png|webp);base64,/i;
+
+function validateAvatar(value: string): string | null {
+  if (value === '') {
+    return null;
+  }
+
+  if (DATA_IMAGE_PATTERN.test(value)) {
+    const base64 = value.slice(value.indexOf(',') + 1);
+
+    if (!/^[A-Za-z0-9+/=]+$/.test(base64)) {
+      return 'Please upload a valid image file.';
+    }
+
+    const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
+    const bytes = Math.floor((base64.length * 3) / 4) - padding;
+
+    if (bytes > MAX_AVATAR_BYTES) {
+      return 'Profile photo must be under 300KB. Please upload a smaller image.';
+    }
+
+    return null;
+  }
+
+  if (/^https?:\/\/\S+$/i.test(value) && value.length <= 2048) {
+    return null;
+  }
+
+  return 'Profile photo must be a JPEG, PNG or WebP image.';
+}
 
 function toPublicUser(user: PublicUserSource) {
   return {
@@ -29,8 +71,12 @@ function toPublicUser(user: PublicUserSource) {
     email: user.email,
     role: user.role,
     isBlocked: Boolean(user.isBlocked),
-    phone: user.phone,
-    preferences: user.preferences,
+    avatar: user.avatar ?? '',
+    phone: user.phone ?? '',
+    nationality: user.nationality ?? '',
+    preferences: user.preferences
+      ? { ...user.preferences, bedType: user.preferences.bedType ?? 'Any' }
+      : user.preferences,
     createdAt: user.createdAt,
   };
 }
@@ -134,6 +180,21 @@ router.get(
   })
 );
 
+router.get(
+  '/profile',
+  protect,
+  asyncHandler(async (req, res) => {
+    const user = await User.findById(req.user?.id).select('-password');
+
+    if (!user) {
+      res.status(404).json({ message: 'User not found.' });
+      return;
+    }
+
+    res.json({ user: toPublicUser(user) });
+  })
+);
+
 router.patch(
   '/profile',
   protect,
@@ -174,6 +235,29 @@ router.patch(
       user.phone = phone || undefined;
     }
 
+    if (req.body?.nationality !== undefined) {
+      const nationality = toTrimmedString(req.body.nationality);
+
+      if (nationality.length > 80) {
+        res.status(400).json({ message: 'Nationality cannot exceed 80 characters.' });
+        return;
+      }
+
+      user.nationality = nationality;
+    }
+
+    if (req.body?.avatar !== undefined) {
+      const avatar = typeof req.body.avatar === 'string' ? req.body.avatar.trim() : '';
+      const avatarError = validateAvatar(avatar);
+
+      if (avatarError) {
+        res.status(400).json({ message: avatarError });
+        return;
+      }
+
+      user.avatar = avatar;
+    }
+
     if (req.body?.preferences !== undefined) {
       const source =
         typeof req.body.preferences === 'object' && req.body.preferences !== null
@@ -181,11 +265,23 @@ router.patch(
           : {};
       const current = user.preferences;
       const nextPreferences: IUserPreferences = {
+        bedType: current?.bedType ?? 'Any',
         floorPreference: current?.floorPreference ?? 'Any',
         pillowType: current?.pillowType ?? 'Memory Foam',
         dietaryNotes: current?.dietaryNotes ?? '',
         emailNotifications: current?.emailNotifications ?? true,
       };
+
+      if (source.bedType !== undefined) {
+        const bedType = toTrimmedString(source.bedType);
+
+        if (!BED_TYPES.includes(bedType)) {
+          res.status(400).json({ message: 'Invalid bed type preference.' });
+          return;
+        }
+
+        nextPreferences.bedType = bedType;
+      }
 
       if (source.floorPreference !== undefined) {
         const floorPreference = toTrimmedString(source.floorPreference);
@@ -269,6 +365,60 @@ router.patch(
     await user.save();
 
     res.json({ user: toPublicUser(user) });
+  })
+);
+
+router.patch(
+  '/password',
+  protect,
+  asyncHandler(async (req, res) => {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      res.status(401).json({ message: 'Not authorized.' });
+      return;
+    }
+
+    const currentPassword =
+      typeof req.body?.currentPassword === 'string' ? req.body.currentPassword : '';
+    const newPassword =
+      typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+
+    if (!currentPassword || !newPassword) {
+      res.status(400).json({
+        message: 'Current password and new password are required.',
+      });
+      return;
+    }
+
+    const user = await User.findById(userId).select('+password');
+
+    if (!user) {
+      res.status(404).json({ message: 'User not found.' });
+      return;
+    }
+
+    if (!(await user.comparePassword(currentPassword))) {
+      res.status(401).json({ message: 'Your current password is incorrect.' });
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      res.status(400).json({ message: 'New password must be at least 8 characters.' });
+      return;
+    }
+
+    if (newPassword === currentPassword) {
+      res.status(400).json({
+        message: 'Your new password must be different from your current password.',
+      });
+      return;
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    res.json({ message: 'Your password has been updated.' });
   })
 );
 

@@ -22,6 +22,7 @@ interface SupportThreadSource {
   userEmail?: string;
   subject: string;
   status: 'open' | 'replied' | 'closed';
+  adminUnread?: boolean;
   messages?: SupportMessageSource[];
   name?: string;
   email?: string;
@@ -65,6 +66,7 @@ export function toPublicSupportThread(thread: SupportThreadSource) {
     userEmail: thread.userEmail ?? thread.email ?? '',
     subject: thread.subject || 'General enquiry',
     status: thread.status ?? 'open',
+    adminUnread: thread.adminUnread === true,
     messages,
     lastMessageAt:
       (messages[messages.length - 1]?.createdAt ?? thread.updatedAt ?? thread.createdAt),
@@ -143,6 +145,7 @@ router.post(
         createdAt: new Date(),
       });
       thread.status = 'open';
+      thread.adminUnread = true;
       thread.userName = user.name;
       thread.userEmail = user.email;
       await thread.save();
@@ -157,6 +160,7 @@ router.post(
       userEmail: user.email,
       subject,
       status: 'open',
+      adminUnread: true,
       messages: [
         {
           senderRole: 'customer',

@@ -16,6 +16,7 @@ export interface ISupportThread extends Document {
   userEmail: string;
   subject: string;
   status: SupportStatus;
+  adminUnread: boolean;
   messages: ISupportMessage[];
   // Legacy fields kept for backward compatibility with older contact messages.
   name?: string;
@@ -87,6 +88,11 @@ const supportThreadSchema = new Schema<ISupportThread>(
       type: String,
       enum: ['open', 'replied', 'closed'],
       default: 'open',
+      index: true,
+    },
+    adminUnread: {
+      type: Boolean,
+      default: true,
       index: true,
     },
     messages: {

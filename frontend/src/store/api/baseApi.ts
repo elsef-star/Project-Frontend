@@ -48,6 +48,6 @@ const retryOptions: RetryOptions = {
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: retry(baseQuery, retryOptions),
-  tagTypes: ['Rooms', 'Bookings', 'Users', 'Stats', 'Messages', 'Support'],
+  tagTypes: ['Rooms', 'Bookings', 'Users', 'Stats', 'Messages', 'Support', 'Profile'],
   endpoints: () => ({}),
 })

@@ -1,5 +1,6 @@
 import type {
   AuthResponse,
+  ChangePasswordInput,
   LoginInput,
   RegisterInput,
   UpdateProfileInput,
@@ -27,6 +28,11 @@ export const authApi = baseApi.injectEndpoints({
       query: () => '/auth/me',
       transformResponse: (response: { user: User }) => response.user,
     }),
+    getProfile: builder.query<User, void>({
+      query: () => '/auth/profile',
+      transformResponse: (response: { user: User }) => response.user,
+      providesTags: ['Profile'],
+    }),
     updateProfile: builder.mutation<User, UpdateProfileInput>({
       query: (body) => ({
         url: '/auth/profile',
@@ -34,6 +40,15 @@ export const authApi = baseApi.injectEndpoints({
         body,
       }),
       transformResponse: (response: { user: User }) => response.user,
+      invalidatesTags: ['Profile'],
+    }),
+    updatePassword: builder.mutation<{ message: string }, ChangePasswordInput>({
+      query: (body) => ({
+        url: '/auth/password',
+        method: 'PATCH',
+        body,
+      }),
+      invalidatesTags: ['Profile'],
     }),
   }),
 })
@@ -42,5 +57,7 @@ export const {
   useLoginMutation,
   useRegisterMutation,
   useGetMeQuery,
+  useGetProfileQuery,
   useUpdateProfileMutation,
+  useUpdatePasswordMutation,
 } = authApi

@@ -104,14 +104,14 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-white/50 bg-white/75 backdrop-blur-xl">
-      <div className="container flex h-20 items-center justify-between gap-2 sm:gap-4">
-        <Link to="/" className="group min-w-0 transition-transform duration-300 hover:scale-[1.01]" aria-label="Caspian Horizon home">
+      <div className="container flex h-20 items-center justify-between gap-2 sm:gap-4 lg:gap-8 xl:gap-12">
+        <Link to="/" className="group shrink-0 transition-transform duration-300 hover:scale-[1.01]" aria-label="Caspian Horizon home">
           <CaspianLogo withWordmark />
         </Link>
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden shrink-0 items-center gap-1 lg:flex"
         >
           {links.map((link) => (
             <NavLink
@@ -119,7 +119,7 @@ export function Navbar() {
               to={link.to}
               className={({ isActive }) =>
                 cn(
-                  'relative rounded-full px-4 py-2 text-sm font-semibold transition-colors',
+                  'relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition-colors xl:px-4',
                   isActive
                     ? 'text-navy'
                     : 'text-muted-foreground hover:text-navy'
@@ -138,7 +138,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-3 lg:flex">
           <div className="hidden xl:block">{renderCurrencySwitcher(false)}</div>
           <WishlistDrawer />
 
@@ -225,8 +225,12 @@ export function Navbar() {
               {token && user ? (
                 <>
                   <div className="flex items-center gap-3 rounded-xl bg-white p-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-sm font-bold">
-                      {user.name.charAt(0).toUpperCase()}
+                    <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-secondary text-sm font-bold">
+                      {user.avatar ? (
+                        <img src={user.avatar} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        user.name.charAt(0).toUpperCase()
+                      )}
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{user.name}</p>
