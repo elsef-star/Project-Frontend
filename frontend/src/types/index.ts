@@ -1,4 +1,4 @@
-export type UserRole = 'user' | 'admin'
+﻿export type UserRole = 'user' | 'admin'
 
 export type RoomType = 'Standard' | 'Deluxe' | 'Suite' | 'Penthouse'
 
@@ -100,6 +100,50 @@ export interface CreateReviewInput {
   comment: string
 }
 
+export type SupportStatus = 'open' | 'replied' | 'closed'
+export type SupportSenderRole = 'customer' | 'admin'
+
+export interface SupportChatMessage {
+  senderRole: SupportSenderRole
+  senderName: string
+  text: string
+  createdAt: string
+}
+
+export interface SupportThread {
+  id: string
+  user?: string
+  userName: string
+  userEmail: string
+  subject: string
+  status: SupportStatus
+  messages: SupportChatMessage[]
+  lastMessageAt: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SupportThreadsResponse {
+  threads: SupportThread[]
+  openCount: number
+}
+
+export interface CreateSupportThreadInput {
+  subject: string
+  message: string
+  threadId?: string
+}
+
+export interface SendSupportMessageInput {
+  message: string
+}
+
+export interface ReplySupportThreadInput {
+  id: string
+  message: string
+}
+
+// Legacy contact types kept for compatibility
 export interface ContactMessage {
   id: string
   name: string
@@ -177,12 +221,12 @@ export interface CreateRoomInput {
   images: string[]
   isActive?: boolean
   isFeatured?: boolean
-    offerTitle?: string
-    offerDescription?: string
-    offerPrice?: number | null
-  }
+  offerTitle?: string
+  offerDescription?: string
+  offerPrice?: number | null
+}
 
-  export interface CreateBookingInput {
+export interface CreateBookingInput {
   room: string
   checkIn: string
   checkOut: string

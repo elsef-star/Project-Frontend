@@ -1,12 +1,14 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import { adminOnly, protect } from '../middleware/auth';
+import { contactLimiter } from '../middleware/rateLimit';
 import { Booking } from '../models/Booking';
-import { ContactMessage } from '../models/ContactMessage';
 import { Review } from '../models/Review';
 import { Room } from '../models/Room';
+import { SupportThread } from '../models/SupportThread';
 import { User } from '../models/User';
 import { asyncHandler } from '../utils/asyncHandler';
-import { isValidObjectId, roundCurrency } from '../utils/validation';
+import { isValidObjectId, roundCurrency, toTrimmedString } from '../utils/validation';
+import { toPublicSupportThread } from '../routes/support';
 
 const router = Router();
 
@@ -17,28 +19,6 @@ interface PublicUserSource {
   role: string;
   isBlocked?: boolean;
   createdAt: Date;
-}
-
-interface ContactMessageSource {
-  _id: unknown;
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-  isRead: boolean;
-  createdAt: Date;
-}
-
-function toPublicContactMessage(message: ContactMessageSource) {
-  return {
-    id: String(message._id),
-    name: message.name,
-    email: message.email,
-    subject: message.subject,
-    message: message.message,
-    isRead: message.isRead,
-    createdAt: message.createdAt,
-  };
 }
 
 function toPublicUser(user: PublicUserSource) {
@@ -279,20 +259,134 @@ router.delete(
   })
 );
 
+// --- Support chat (admin) ---
+
+router.get(
+  '/support',
+  protect,
+  adminOnly,
+  asyncHandler(async (req, res) => {
+    const status = toTrimmedString(req.query.status);
+    const filter: Record<string, unknown> = {};
+
+    if (status === 'open' || status === 'replied' || status === 'closed') {
+      filter.status = status;
+    }
+
+    const [threads, openCount] = await Promise.all([
+      SupportThread.find(filter).sort({ updatedAt: -1, createdAt: -1 }).lean(),
+      SupportThread.countDocuments({ status: 'open' }),
+    ]);
+
+    res.json({
+      threads: threads.map((thread) => toPublicSupportThread(thread as any)),
+      openCount,
+    });
+  })
+);
+
+router.post(
+  '/support/:id/reply',
+  contactLimiter,
+  protect,
+  adminOnly,
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      res.status(400).json({ message: 'Invalid thread identifier.' });
+      return;
+    }
+
+    const message = toTrimmedString(req.body?.message);
+
+    if (message.length < 1 || message.length > 2000) {
+      res.status(400).json({ message: 'Reply must be between 1 and 2000 characters.' });
+      return;
+    }
+
+    const thread = await SupportThread.findById(id);
+
+    if (!thread) {
+      res.status(404).json({ message: 'Support thread not found.' });
+      return;
+    }
+
+    thread.messages.push({
+      senderRole: 'admin',
+      senderName: 'Support Team',
+      text: message,
+      createdAt: new Date(),
+    });
+    thread.status = 'replied';
+    thread.isRead = true;
+    await thread.save();
+
+    res.json(toPublicSupportThread(thread));
+  })
+);
+
+router.patch(
+  '/support/:id/close',
+  protect,
+  adminOnly,
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      res.status(400).json({ message: 'Invalid thread identifier.' });
+      return;
+    }
+
+    const thread = await SupportThread.findById(id);
+
+    if (!thread) {
+      res.status(404).json({ message: 'Support thread not found.' });
+      return;
+    }
+
+    const nextStatus =
+      typeof req.body?.status === 'string' && ['open', 'replied', 'closed'].includes(req.body.status)
+        ? req.body.status
+        : thread.status === 'closed'
+          ? 'open'
+          : 'closed';
+
+    thread.status = nextStatus as 'open' | 'replied' | 'closed';
+    await thread.save();
+
+    res.json(toPublicSupportThread(thread));
+  })
+);
+
+// --- Legacy message endpoints (backward compatibility) ---
+
 router.get(
   '/messages',
   protect,
   adminOnly,
   asyncHandler(async (_req, res) => {
-    const [messages, unreadCount] = await Promise.all([
-      ContactMessage.find().sort({ createdAt: -1 }).lean(),
-      ContactMessage.countDocuments({ isRead: false }),
+    const [threads, unreadCount] = await Promise.all([
+      SupportThread.find().sort({ updatedAt: -1, createdAt: -1 }).lean(),
+      SupportThread.countDocuments({ status: 'open' }),
     ]);
 
-    res.json({
-      messages: messages.map(toPublicContactMessage),
-      unreadCount,
+    // Legacy shape mapped to "message" style for old admin UI; new UI uses /support
+    const messages = threads.map((t: any) => {
+      const first = Array.isArray(t.messages) && t.messages.length > 0 ? t.messages[0] : null;
+      return {
+        id: String(t._id),
+        name: t.userName ?? t.name ?? 'Guest',
+        email: t.userEmail ?? t.email ?? '',
+        subject: t.subject ?? 'General enquiry',
+        message: first?.text ?? t.message ?? '',
+        isRead: t.status !== 'open',
+        status: t.status ?? 'open',
+        createdAt: t.createdAt,
+      };
     });
+
+    res.json({ messages, unreadCount });
   })
 );
 
@@ -308,20 +402,30 @@ router.patch(
       return;
     }
 
-    const message = await ContactMessage.findById(id);
+    const thread = await SupportThread.findById(id);
 
-    if (!message) {
+    if (!thread) {
       res.status(404).json({ message: 'Message not found.' });
       return;
     }
 
-    message.isRead =
-      typeof req.body?.isRead === 'boolean'
-        ? req.body.isRead
-        : !message.isRead;
-    await message.save();
+    thread.isRead = typeof req.body?.isRead === 'boolean' ? req.body.isRead : !thread.isRead;
+    if (thread.isRead && thread.status === 'open') {
+      // leave status alone; isRead is legacy
+    }
+    await thread.save();
 
-    res.json(toPublicContactMessage(message));
+    const first = thread.messages[0];
+    res.json({
+      id: String(thread._id),
+      name: thread.userName ?? thread.name ?? 'Guest',
+      email: thread.userEmail ?? thread.email ?? '',
+      subject: thread.subject,
+      message: first?.text ?? thread.message ?? '',
+      isRead: thread.isRead,
+      status: thread.status,
+      createdAt: thread.createdAt,
+    });
   })
 );
 
@@ -337,9 +441,9 @@ router.delete(
       return;
     }
 
-    const message = await ContactMessage.findByIdAndDelete(id);
+    const thread = await SupportThread.findByIdAndDelete(id);
 
-    if (!message) {
+    if (!thread) {
       res.status(404).json({ message: 'Message not found.' });
       return;
     }

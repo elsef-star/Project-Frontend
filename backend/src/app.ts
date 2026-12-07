@@ -7,6 +7,7 @@ import bookingRoutes from './routes/bookings';
 import contactRoutes from './routes/contact';
 import roomRoutes from './routes/rooms';
 import reviewRoutes, { roomReviewRoutes } from './routes/reviews';
+import supportRoutes from './routes/support';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import { sanitizePayload } from './middleware/sanitize';
 
@@ -86,6 +87,7 @@ app.use('/api/rooms', roomReviewRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/support', supportRoutes);
 app.use('/api/reviews', reviewRoutes);
 
 app.use(notFound);

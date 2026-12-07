@@ -17,6 +17,7 @@ import { PrivacyPage } from '@/pages/PrivacyPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { RoomDetailsPage } from '@/pages/RoomDetailsPage'
 import { RoomsPage } from '@/pages/RoomsPage'
+import { SupportPage } from '@/pages/SupportPage'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -41,6 +42,7 @@ function App() {
           <Route path="gallery" element={<GalleryPage />} />
           <Route path="about" element={<AboutPage />} />
           <Route path="contact" element={<ContactPage />} />
+          <Route path="support" element={<SupportPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />

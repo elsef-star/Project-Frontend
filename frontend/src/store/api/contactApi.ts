@@ -1,15 +1,69 @@
-import type {
+﻿import type {
   ContactMessage,
   ContactMessagesResponse,
   CreateContactMessageInput,
+  CreateSupportThreadInput,
+  ReplySupportThreadInput,
+  SupportThread,
+  SupportThreadsResponse,
 } from '@/types'
 import { baseApi } from './baseApi'
 
 export const contactApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    // Legacy public contact (kept)
     submitContactMessage: builder.mutation<ContactMessage, CreateContactMessageInput>({
       query: (body) => ({ url: '/contact', method: 'POST', body }),
     }),
+
+    // Authenticated customer support chat
+    createSupportThread: builder.mutation<SupportThread, CreateSupportThreadInput>({
+      query: (body) => ({ url: '/support', method: 'POST', body }),
+      invalidatesTags: ['Support'],
+    }),
+    getMySupportThreads: builder.query<SupportThread[], void>({
+      query: () => '/support/my',
+      providesTags: ['Support'],
+    }),
+    sendSupportMessage: builder.mutation<SupportThread, { id: string; message: string }>({
+      query: ({ id, message }) => ({
+        url: `/support/${id}/messages`,
+        method: 'POST',
+        body: { message },
+      }),
+      invalidatesTags: ['Support'],
+    }),
+
+    // Admin support inbox
+    getAdminSupportThreads: builder.query<SupportThreadsResponse, { status?: string } | void>({
+      query: (arg) => {
+        const status = arg && 'status' in arg ? arg.status : undefined
+        return status ? `/admin/support?status=${encodeURIComponent(status)}` : '/admin/support'
+      },
+      transformResponse: (response: SupportThreadsResponse | null | undefined) => ({
+        threads: Array.isArray(response?.threads) ? response.threads : [],
+        openCount: typeof response?.openCount === 'number' ? response.openCount : 0,
+      }),
+      providesTags: ['Support'],
+    }),
+    replyToSupportThread: builder.mutation<SupportThread, ReplySupportThreadInput>({
+      query: ({ id, message }) => ({
+        url: `/admin/support/${id}/reply`,
+        method: 'POST',
+        body: { message },
+      }),
+      invalidatesTags: ['Support', 'Messages'],
+    }),
+    closeSupportThread: builder.mutation<SupportThread, { id: string; status?: 'open' | 'replied' | 'closed' }>({
+      query: ({ id, status }) => ({
+        url: `/admin/support/${id}/close`,
+        method: 'PATCH',
+        body: status ? { status } : {},
+      }),
+      invalidatesTags: ['Support', 'Messages'],
+    }),
+
+    // Legacy admin message endpoints (kept for compatibility)
     getAdminMessages: builder.query<ContactMessagesResponse, void>({
       query: () => '/admin/messages',
       transformResponse: (response: ContactMessagesResponse | null | undefined) => ({
@@ -29,13 +83,19 @@ export const contactApi = baseApi.injectEndpoints({
     }),
     deleteMessage: builder.mutation<{ message: string }, string>({
       query: (id) => ({ url: `/admin/messages/${id}`, method: 'DELETE' }),
-      invalidatesTags: ['Messages'],
+      invalidatesTags: ['Messages', 'Support'],
     }),
   }),
 })
 
 export const {
   useSubmitContactMessageMutation,
+  useCreateSupportThreadMutation,
+  useGetMySupportThreadsQuery,
+  useSendSupportMessageMutation,
+  useGetAdminSupportThreadsQuery,
+  useReplyToSupportThreadMutation,
+  useCloseSupportThreadMutation,
   useGetAdminMessagesQuery,
   useMarkMessageReadMutation,
   useDeleteMessageMutation,

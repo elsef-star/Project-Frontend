@@ -1,4 +1,4 @@
-import { Document, Schema, model } from 'mongoose';
+﻿import { Document, Schema, model } from 'mongoose';
 
 export interface IContactMessage extends Document {
   name: string;
@@ -52,7 +52,4 @@ const contactMessageSchema = new Schema<IContactMessage>({
 
 contactMessageSchema.index({ createdAt: -1 });
 
-export const ContactMessage = model<IContactMessage>(
-  'ContactMessage',
-  contactMessageSchema
-);
+export { SupportThread as ContactMessage } from './SupportThread';

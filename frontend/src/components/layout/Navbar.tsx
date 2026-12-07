@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   CalendarDays,
-  Crown,
   LayoutDashboard,
   LogOut,
   Menu,
   UserRound,
 } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
+import { CaspianLogo } from '@/components/common/CaspianLogo'
 import { UserAccountMenu } from '@/components/layout/UserAccountMenu'
 import { WishlistDrawer } from '@/components/rooms/WishlistDrawer'
 import { Button } from '@/components/ui/button'
@@ -105,18 +105,8 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-white/50 bg-white/75 backdrop-blur-xl">
       <div className="container flex h-20 items-center justify-between gap-2 sm:gap-4">
-        <Link to="/" className="group flex min-w-0 items-center gap-2 sm:gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent/50 bg-navy text-champagne shadow-gold transition-transform duration-300 group-hover:scale-105 sm:h-11 sm:w-11">
-            <Crown className="h-5 w-5" strokeWidth={1.5} />
-          </div>
-          <div className="min-w-0 leading-none">
-            <span className="block truncate font-serif text-sm tracking-[0.08em] text-navy sm:text-base lg:text-lg">
-              CASPIAN <span className="text-champagne">HORIZON</span>
-            </span>
-            <span className="mt-1 hidden text-[9px] font-semibold uppercase tracking-[0.38em] text-muted-foreground sm:block">
-              Hotel &amp; Residences
-            </span>
-          </div>
+        <Link to="/" className="group min-w-0 transition-transform duration-300 hover:scale-[1.01]" aria-label="Caspian Horizon home">
+          <CaspianLogo withWordmark />
         </Link>
 
         <nav
@@ -182,9 +172,8 @@ export function Navbar() {
             </SheetTrigger>
           <SheetContent side="right" className="flex flex-col bg-ivory">
             <SheetHeader>
-              <SheetTitle className="flex items-center gap-2 text-navy">
-                <Crown className="h-5 w-5 text-champagne" />
-                Caspian Horizon
+              <SheetTitle className="text-navy">
+                <CaspianLogo withWordmark className="gap-2" />
               </SheetTitle>
             </SheetHeader>
 

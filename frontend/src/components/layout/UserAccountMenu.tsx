@@ -178,6 +178,13 @@ export function UserAccountMenu({ user, onLogout }: UserAccountMenuProps) {
                 shortcut="B"
                 onClick={close}
               />
+              <MenuLink
+                to="/support"
+                icon={Settings}
+                label="Support Chat"
+                shortcut="H"
+                onClick={close}
+              />
               <button
                 type="button"
                 role="menuitem"

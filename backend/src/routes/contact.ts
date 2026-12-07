@@ -1,29 +1,30 @@
-import { Router } from 'express';
-import { ContactMessage } from '../models/ContactMessage';
+﻿import { Router } from 'express';
 import { contactLimiter } from '../middleware/rateLimit';
+import { SupportThread } from '../models/SupportThread';
 import { asyncHandler } from '../utils/asyncHandler';
 import { EMAIL_PATTERN, toTrimmedString } from '../utils/validation';
 
 const router = Router();
 
-interface ContactMessageSource {
+function toPublicLegacy(message: {
   _id: unknown;
-  name: string;
-  email: string;
+  userName?: string;
+  userEmail?: string;
   subject: string;
-  message: string;
-  isRead: boolean;
+  status: string;
+  messages?: Array<{ senderRole: string; senderName: string; text: string; createdAt: Date }>;
   createdAt: Date;
-}
-
-function toPublicContactMessage(message: ContactMessageSource) {
+  updatedAt?: Date;
+}) {
+  const first = message.messages?.[0];
   return {
     id: String(message._id),
-    name: message.name,
-    email: message.email,
+    name: message.userName ?? first?.senderName ?? 'Guest',
+    email: message.userEmail ?? '',
     subject: message.subject,
-    message: message.message,
-    isRead: message.isRead,
+    message: first?.text ?? '',
+    isRead: false,
+    status: message.status,
     createdAt: message.createdAt,
   };
 }
@@ -59,14 +60,27 @@ router.post(
       return;
     }
 
-    const contactMessage = await ContactMessage.create({
+    const thread = await SupportThread.create({
+      userName: name,
+      userEmail: email,
+      subject,
+      status: 'open',
+      messages: [
+        {
+          senderRole: 'customer',
+          senderName: name,
+          text: message,
+          createdAt: new Date(),
+        },
+      ],
+      // legacy mirror
       name,
       email,
-      subject,
       message,
+      isRead: false,
     });
 
-    res.status(201).json(toPublicContactMessage(contactMessage));
+    res.status(201).json(toPublicLegacy(thread));
   })
 );
 

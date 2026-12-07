@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { AtSign, Camera, Check, MapPin, Phone, Send } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
+import { CaspianLogo } from '@/components/common/CaspianLogo'
 import { ConciergeMessageDialog } from '@/components/common/ConciergeMessageDialog'
 import { ImageLightbox } from '@/components/common/ImageLightbox'
 import { Button } from '@/components/ui/button'
@@ -101,9 +102,7 @@ export function Footer() {
 
       <div className="container grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
-          <p className="font-serif text-2xl tracking-wide">
-            CASPIAN <span className="text-champagne">HORIZON</span>
-          </p>
+          <CaspianLogo withWordmark className="[&_span]:text-ivory [&_.text-muted-foreground]:text-ivory/50" />
           <p className="max-w-xs text-sm leading-7 text-ivory/65">
             A refined coastal sanctuary where contemporary design meets the
             timeless calm of the Caspian shore.
