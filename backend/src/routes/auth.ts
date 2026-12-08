@@ -1,10 +1,17 @@
+import { randomBytes } from 'crypto';
+import type { HydratedDocument } from 'mongoose';
+import type { Request } from 'express';
 import { Router } from 'express';
 import { protect } from '../middleware/auth';
 import { authLimiter } from '../middleware/rateLimit';
-import { IUserPreferences, User, UserRole } from '../models/User';
+import { IUser, IUserPreferences, User, UserRole } from '../models/User';
 import { asyncHandler } from '../utils/asyncHandler';
 import { signToken } from '../utils/jwt';
-import { EMAIL_PATTERN, toTrimmedString } from '../utils/validation';
+import {
+  EMAIL_PATTERN,
+  isValidObjectId,
+  toTrimmedString,
+} from '../utils/validation';
 
 const router = Router();
 
@@ -62,6 +69,55 @@ function validateAvatar(value: string): string | null {
   }
 
   return 'Profile photo must be a JPEG, PNG or WebP image.';
+}
+
+function configuredAdminEmail(): string {
+  return (process.env.ADMIN_EMAIL ?? '').trim().toLowerCase();
+}
+
+async function findOrCreatePrimaryAdmin(): Promise<HydratedDocument<IUser> | null> {
+  const email = configuredAdminEmail();
+
+  if (!email) {
+    return null;
+  }
+
+  const existing = await User.findOne({ email }).select('+password');
+
+  if (existing) {
+    return existing;
+  }
+
+  const created = await User.create({
+    name: 'Administrator',
+    email,
+    password: process.env.ADMIN_PASSWORD || randomBytes(32).toString('hex'),
+    role: 'admin',
+  });
+
+  return created as unknown as HydratedDocument<IUser>;
+}
+
+async function findProfileUser(
+  req: Request
+): Promise<HydratedDocument<IUser> | null> {
+  const userId = toTrimmedString(req.user?.id);
+  const isAdmin = req.user?.role === 'admin' || userId === 'admin';
+
+  if (isAdmin) {
+    const admin = await findOrCreatePrimaryAdmin();
+
+    if (admin) {
+      return admin;
+    }
+  }
+
+  if (isValidObjectId(userId)) {
+    const user = await User.findById(userId).select('+password');
+    return user as unknown as HydratedDocument<IUser> | null;
+  }
+
+  return null;
 }
 
 function toPublicUser(user: PublicUserSource) {
@@ -144,7 +200,15 @@ router.post(
       return;
     }
 
-    const user = await User.findOne({ email }).select('+password');
+    let user = await User.findOne({ email }).select('+password');
+
+    if (
+      !user &&
+      email === configuredAdminEmail() &&
+      password === (process.env.ADMIN_PASSWORD ?? '')
+    ) {
+      user = await findOrCreatePrimaryAdmin();
+    }
 
     if (!user || !(await user.comparePassword(password))) {
       res.status(401).json({ message: 'Invalid email or password.' });
@@ -169,7 +233,7 @@ router.get(
   '/me',
   protect,
   asyncHandler(async (req, res) => {
-    const user = await User.findById(req.user?.id).select('-password');
+    const user = await findProfileUser(req);
 
     if (!user) {
       res.status(404).json({ message: 'User not found.' });
@@ -184,7 +248,7 @@ router.get(
   '/profile',
   protect,
   asyncHandler(async (req, res) => {
-    const user = await User.findById(req.user?.id).select('-password');
+    const user = await findProfileUser(req);
 
     if (!user) {
       res.status(404).json({ message: 'User not found.' });
@@ -206,7 +270,7 @@ router.patch(
       return;
     }
 
-    const user = await User.findById(userId).select('+password');
+    const user = await findProfileUser(req);
 
     if (!user) {
       res.status(404).json({ message: 'User not found.' });
@@ -391,7 +455,7 @@ router.patch(
       return;
     }
 
-    const user = await User.findById(userId).select('+password');
+    const user = await findProfileUser(req);
 
     if (!user) {
       res.status(404).json({ message: 'User not found.' });

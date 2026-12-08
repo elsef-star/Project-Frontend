@@ -13,6 +13,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { cn } from '@/lib/utils'
 import { openWishlist } from '@/lib/wishlist'
 import { useAppSelector } from '@/store/hooks'
 import { selectWishlistIds } from '@/store/slices/wishlistSlice'
@@ -21,6 +22,7 @@ import type { User } from '@/types'
 interface UserAccountMenuProps {
   user: User
   onLogout: () => void
+  compact?: boolean
 }
 
 interface MenuLinkProps {
@@ -49,16 +51,33 @@ function MenuLink({ to, icon: Icon, label, shortcut, onClick }: MenuLinkProps) {
   )
 }
 
-export function UserAccountMenu({ user, onLogout }: UserAccountMenuProps) {
+export function UserAccountMenu({ user, onLogout, compact = false }: UserAccountMenuProps) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const wishlistIds = useAppSelector(selectWishlistIds)
+  const [avatarFailed, setAvatarFailed] = useState(false)
   const initials = user.name
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part.charAt(0).toUpperCase())
     .join('')
+
+  const avatarContent =
+    user.avatar && !avatarFailed ? (
+      <img
+        src={user.avatar}
+        alt={user.name}
+        className="w-full h-full object-cover rounded-full"
+        onError={() => setAvatarFailed(true)}
+      />
+    ) : (
+      initials || user.name.charAt(0).toUpperCase()
+    )
+
+  useEffect(() => {
+    setAvatarFailed(false)
+  }, [user.avatar])
 
   useEffect(() => {
     if (!open) {
@@ -102,13 +121,9 @@ export function UserAccountMenu({ user, onLogout }: UserAccountMenuProps) {
         className="flex items-center gap-2 rounded-full border border-border bg-white px-2 py-1.5 text-left transition-all hover:border-accent/50 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-navy text-[11px] font-bold text-champagne">
-          {user.avatar ? (
-            <img src={user.avatar} alt="" className="h-full w-full object-cover" />
-          ) : (
-            initials || user.name.charAt(0).toUpperCase()
-          )}
+          {avatarContent}
         </span>
-        <span className="hidden min-w-0 sm:block">
+        <span className={cn('min-w-0', compact ? 'hidden' : 'hidden sm:block')}>
           <span className="block max-w-[8.5rem] truncate text-sm font-semibold leading-tight text-navy lg:max-w-[9rem]">
             {user.name}
           </span>
@@ -138,11 +153,7 @@ export function UserAccountMenu({ user, onLogout }: UserAccountMenuProps) {
             <div className="border-b border-border bg-navy p-4 text-ivory">
               <div className="flex items-start gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-champagne/40 bg-white/10 text-sm font-bold text-champagne">
-                  {user.avatar ? (
-                    <img src={user.avatar} alt="" className="h-full w-full object-cover" />
-                  ) : (
-                    initials || user.name.charAt(0).toUpperCase()
-                  )}
+                  {avatarContent}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-serif text-lg font-semibold leading-tight">

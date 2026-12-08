@@ -23,7 +23,7 @@ export function Layout() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen flex-col">
+      <div className="flex min-h-screen max-w-full flex-col overflow-x-clip">
         <ScrollProgress />
         <Navbar />
         <main className="flex-1">

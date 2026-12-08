@@ -110,6 +110,7 @@ export function ProfilePage() {
   )
 
   const guest = freshProfile ?? user
+  const displayAvatar = user?.avatar ?? guest?.avatar ?? ''
   const [name, setName] = useState(guest?.name ?? '')
   const [phone, setPhone] = useState(guest?.phone ?? '')
   const [nationality, setNationality] = useState(guest?.nationality ?? '')
@@ -120,7 +121,12 @@ export function ProfilePage() {
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
+  const [avatarFailed, setAvatarFailed] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    setAvatarFailed(false)
+  }, [displayAvatar])
 
   useEffect(() => {
     const requested = searchParams.get('tab')
@@ -236,12 +242,17 @@ export function ProfilePage() {
 
     setUploadingAvatar(true)
 
+    const previousUser = user ?? guest
+    const previousAvatar = previousUser?.avatar ?? ''
+
     try {
       const avatar = await compressAvatar(file)
+      dispatch(updateUser({ ...previousUser, avatar }))
       const updated = await updateProfile({ avatar }).unwrap()
       dispatch(updateUser(updated))
       toast.success('Your profile photo has been updated.')
     } catch (error) {
+      dispatch(updateUser({ ...previousUser, avatar: previousAvatar }))
       toast.error(getApiErrorMessage(error, 'We could not update your photo.'))
     } finally {
       setUploadingAvatar(false)
@@ -249,10 +260,16 @@ export function ProfilePage() {
   }
 
   const handleRemoveAvatar = async () => {
+    const previousUser = user ?? guest
+    const previousAvatar = previousUser?.avatar ?? ''
+
+    dispatch(updateUser({ ...previousUser, avatar: '' }))
     const success = await save({ avatar: '' }, 'Your profile photo has been removed.')
 
     if (success) {
       fileInputRef.current?.focus()
+    } else {
+      dispatch(updateUser({ ...previousUser, avatar: previousAvatar }))
     }
   }
 
@@ -318,11 +335,12 @@ export function ProfilePage() {
                   aria-label="Upload a profile photo"
                   className="group relative flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-4 border-champagne/50 bg-navy text-2xl font-bold text-champagne shadow-gold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-70"
                 >
-                  {guest.avatar ? (
+                  {displayAvatar && !avatarFailed ? (
                     <img
-                      src={guest.avatar}
-                      alt=""
-                      className="h-full w-full object-cover"
+                      src={displayAvatar}
+                      alt={user?.name ?? guest.name}
+                      className="h-full w-full rounded-full object-cover"
+                      onError={() => setAvatarFailed(true)}
                     />
                   ) : (
                     <span>{initials || guest.name.charAt(0).toUpperCase()}</span>
@@ -354,7 +372,7 @@ export function ProfilePage() {
                   <Badge variant="gold">
                     {guest.role === 'admin' ? 'Administrator' : 'Caspian Horizon'}
                   </Badge>
-                  {guest.avatar ? (
+                  {displayAvatar ? (
                     <Button
                       type="button"
                       variant="ghost"

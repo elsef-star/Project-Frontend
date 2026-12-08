@@ -31,7 +31,7 @@ function ScrollToTop() {
 
 function App() {
   return (
-    <>
+    <div className="max-w-full overflow-x-clip">
       <ScrollToTop />
       <Routes>
         <Route element={<Layout />}>
@@ -73,7 +73,7 @@ function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-    </>
+    </div>
   )
 }
 
